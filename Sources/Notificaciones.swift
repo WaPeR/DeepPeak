@@ -51,15 +51,13 @@ final class NotificationScheduler: ObservableObject {
         var peticiones: [UNNotificationRequest] = []
 
         for t in DeepSeekSchedule.transiciones(desde: ahora, dias: diasDeAntelacion) {
-            let hora = DeepSeekSchedule.horaEspana(t.fecha)
+            let hora = DeepSeekSchedule.horaLocal(t.fecha)
             let sello = Int(t.fecha.timeIntervalSince1970)
 
             if ajustes.avisarAlCambiar {
                 let contenido = UNMutableNotificationContent()
-                contenido.title = t.tarifa == .pico ? "Empieza el horario pico" : "Vuelve el horario valle"
-                contenido.body = t.tarifa == .pico
-                    ? "Desde las \(hora) DeepSeek cobra precio completo."
-                    : "Desde las \(hora) DeepSeek vuelve al 50% de descuento."
+                contenido.title = t.tarifa == .pico ? Textos.empiezaPico : Textos.vuelveValle
+                contenido.body = Textos.cuerpoCambio(hora, t.tarifa)
                 contenido.sound = ajustes.conSonido ? .default : nil
 
                 let intervalo = t.fecha.timeIntervalSince(ahora)
@@ -75,10 +73,8 @@ final class NotificationScheduler: ObservableObject {
             if ajustes.avisarAntes {
                 let minutos = ajustes.minutosAntes
                 let contenido = UNMutableNotificationContent()
-                contenido.title = "En \(minutos) min cambia la tarifa"
-                contenido.body = t.tarifa == .pico
-                    ? "A las \(hora) empieza el horario pico."
-                    : "A las \(hora) vuelve el horario valle."
+                contenido.title = Textos.tituloAntes(minutos)
+                contenido.body = Textos.cuerpoAntes(hora, t.tarifa)
                 contenido.sound = ajustes.conSonido ? .default : nil
 
                 let intervalo = t.fecha.timeIntervalSince(ahora) - Double(minutos) * 60

@@ -11,23 +11,23 @@ struct AjustesAvisos: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("Avisarme de los cambios de tarifa", isOn: $ajustes.avisosActivos)
+                    Toggle(Textos.notificarme, isOn: $ajustes.avisosActivos)
                     if ajustes.avisosActivos {
-                        Toggle("Con sonido", isOn: $ajustes.conSonido)
+                        Toggle(Textos.conSonido, isOn: $ajustes.conSonido)
                     }
                 }
 
                 if ajustes.avisosActivos {
-                    Section("Cuándo") {
-                        Toggle("Cuando empieza o termina el horario", isOn: $ajustes.avisarAlCambiar)
-                        Toggle("Avisar con antelación", isOn: $ajustes.avisarAntes)
+                    Section(Textos.cuando) {
+                        Toggle(Textos.alCambiar, isOn: $ajustes.avisarAlCambiar)
+                        Toggle(Textos.conAntelacion, isOn: $ajustes.avisarAntes)
                         if ajustes.avisarAntes {
                             ForEach(opcionesAntelacion, id: \.self) { minutos in
                                 Button {
                                     ajustes.minutosAntes = minutos
                                 } label: {
                                     HStack {
-                                        Text("\(minutos) minutos antes")
+                                        Text(Textos.minutosAntes(minutos))
                                         Spacer()
                                         if ajustes.minutosAntes == minutos {
                                             Image(systemName: "checkmark")
@@ -45,7 +45,7 @@ struct AjustesAvisos: View {
 
                     if !notificaciones.autorizado {
                         Section {
-                            Button("Permitir notificaciones") {
+                            Button(Textos.permitirNotificaciones) {
                                 Task { await notificaciones.pedirPermiso() }
                             }
                         }
@@ -60,11 +60,11 @@ struct AjustesAvisos: View {
                     }
                 }
             }
-            .navigationTitle("Avisos")
+            .navigationTitle(Textos.avisos)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Listo") { dismiss() }
+                    Button(Textos.listo) { dismiss() }
                 }
             }
             .task {

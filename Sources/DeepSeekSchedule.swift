@@ -4,12 +4,10 @@ enum Tarifa: String {
     case valle
     case pico
 
-    /// "valle" / "pico", para encajar en frases.
-    var corto: String { self == .valle ? "valle" : "pico" }
+    /// "valle" / "pico" (o "off-peak" / "peak"), para encajar en frases.
+    var corto: String { Textos.corto(self) }
 
-    var detalle: String {
-        self == .valle ? "Precio reducido: un 50% menos" : "Precio completo"
-    }
+    var detalle: String { Textos.detalle(self) }
 }
 
 struct Transicion {
@@ -20,7 +18,8 @@ struct Transicion {
 
 struct HorarioDelDia {
     let ventanasPico: [String]
-    let esFinDeSemana: Bool
+    /// true si el día local no tiene ninguna ventana de pico (fin de semana o festivo).
+    let todoElDiaValle: Bool
 }
 
 /// Horario de precios de DeepSeek.
@@ -29,13 +28,14 @@ struct HorarioDelDia {
 /// Pico: lunes a viernes, 01:00–04:00 y 06:00–10:00 **UTC**.
 /// Todo lo demás (noches, fines de semana y festivos chinos) es valle, a mitad de precio.
 ///
+/// Las horas se muestran en la zona horaria del sistema del usuario.
 /// Este archivo no importa SwiftUI a propósito: cuando SwiftWin soporte widgets,
 /// la extensión del widget puede reutilizarlo tal cual.
 struct DeepSeekSchedule {
 
     static let utc = TimeZone(secondsFromGMT: 0) ?? .current
     static let china = TimeZone(identifier: "Asia/Shanghai") ?? utc
-    static let espana = TimeZone(identifier: "Europe/Madrid") ?? utc
+    static var local: TimeZone { .autoupdatingCurrent }
 
     /// Ventanas de precio pico, en horas UTC, de lunes a viernes.
     static let ventanasPicoUTC: [Range<Int>] = [1..<4, 6..<10]
@@ -99,35 +99,51 @@ struct DeepSeekSchedule {
         return resultado
     }
 
-    /// Las ventanas pico de hoy, ya en hora de España.
+    /// Las ventanas pico del día local de `ref`, ya en la zona horaria del sistema.
     static func horarioHoy(_ ref: Date) -> HorarioDelDia {
-        let comps = calendarioUTC.dateComponents([.weekday], from: ref)
-        let finDeSemana = !(2...6).contains(comps.weekday ?? 1)
-        let inicioUTC = calendarioUTC.startOfDay(for: ref)
-        var ventanas: [String] = []
-        for ventana in ventanasPicoUTC {
-            guard let a = calendarioUTC.date(byAdding: .hour, value: ventana.lowerBound, to: inicioUTC),
-                  let b = calendarioUTC.date(byAdding: .hour, value: ventana.upperBound, to: inicioUTC) else { continue }
-            ventanas.append("\(horaEspana(a)) – \(horaEspana(b))")
+        let cal = calendarioLocal
+        let inicio = cal.startOfDay(for: ref)
+        guard let fin = cal.date(byAdding: .day, value: 1, to: inicio) else {
+            return HorarioDelDia(ventanasPico: [], todoElDiaValle: true)
         }
-        return HorarioDelDia(ventanasPico: ventanas, esFinDeSemana: finDeSemana)
+
+        var intervalos: [(Date, Date)] = []
+        var diaUTC = calendarioUTC.startOfDay(for: inicio.addingTimeInterval(-86_400))
+
+        while diaUTC < fin {
+            let dia = calendarioUTC.component(.weekday, from: diaUTC)
+            if (2...6).contains(dia) && !esFestivoChino(diaUTC) {
+                for ventana in ventanasPicoUTC {
+                    guard let a = calendarioUTC.date(byAdding: .hour, value: ventana.lowerBound, to: diaUTC),
+                          let b = calendarioUTC.date(byAdding: .hour, value: ventana.upperBound, to: diaUTC) else { continue }
+                    let desde = max(a, inicio)
+                    let hasta = min(b, fin)
+                    if desde < hasta { intervalos.append((desde, hasta)) }
+                }
+            }
+            guard let siguiente = calendarioUTC.date(byAdding: .day, value: 1, to: diaUTC) else { break }
+            diaUTC = siguiente
+        }
+
+        intervalos.sort { $0.0 < $1.0 }
+        let ventanas = intervalos.map { "\(horaLocal($0.0)) – \(horaLocal($0.1))" }
+        return HorarioDelDia(ventanasPico: ventanas, todoElDiaValle: ventanas.isEmpty)
     }
 
     // MARK: - Formato
 
-    static func horaEspana(_ fecha: Date) -> String { formatoHora.string(from: fecha) }
+    static func horaLocal(_ fecha: Date) -> String { formatoHora.string(from: fecha) }
 
     static func horaChina(_ fecha: Date) -> String { formatoHoraChina.string(from: fecha) }
 
-    static func diaEspana(_ fecha: Date) -> String { formatoDia.string(from: fecha) }
+    static func diaLocal(_ fecha: Date) -> String { formatoDia.string(from: fecha) }
 
-    /// "Hoy", "Mañana" o "vie 19 dic", comparando en hora de España.
+    /// "Hoy", "Mañana" o "vie 19 dic", comparando en la zona horaria del sistema.
     static func etiquetaDia(_ fecha: Date, desde ahora: Date) -> String {
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = espana
-        if cal.isDate(fecha, inSameDayAs: ahora) { return "Hoy" }
+        let cal = calendarioLocal
+        if cal.isDate(fecha, inSameDayAs: ahora) { return Textos.hoy }
         if let manana = cal.date(byAdding: .day, value: 1, to: ahora),
-           cal.isDate(fecha, inSameDayAs: manana) { return "Mañana" }
+           cal.isDate(fecha, inSameDayAs: manana) { return Textos.manana }
         return formatoDia.string(from: fecha)
     }
 
@@ -137,31 +153,37 @@ struct DeepSeekSchedule {
         let horas = (segundos % 86_400) / 3_600
         let minutos = (segundos % 3_600) / 60
         let seg = segundos % 60
-        if dias > 0 { return "en \(dias) d \(horas) h" }
-        if horas > 0 { return "en \(horas) h \(minutos) min" }
-        if minutos > 0 { return "en \(minutos) min \(seg) s" }
-        return "en \(seg) s"
+        if dias > 0 { return Textos.en("\(dias) d \(horas) h") }
+        if horas > 0 { return Textos.en("\(horas) h \(minutos) min") }
+        if minutos > 0 { return Textos.en("\(minutos) min \(seg) s") }
+        return Textos.en("\(seg) s")
     }
 
     // MARK: - Interno
 
-    private static let calendarioUTC: Calendar = {
+    private static var calendarioUTC: Calendar {
         var c = Calendar(identifier: .gregorian)
         c.timeZone = utc
         return c
-    }()
+    }
+
+    private static var calendarioLocal: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = local
+        return c
+    }
 
     private static let formatoHora: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.timeZone = espana
+        f.locale = Textos.locale
+        f.timeZone = .autoupdatingCurrent
         f.dateFormat = "HH:mm"
         return f
     }()
 
     private static let formatoHoraChina: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
+        f.locale = Textos.locale
         f.timeZone = china
         f.dateFormat = "HH:mm"
         return f
@@ -169,8 +191,8 @@ struct DeepSeekSchedule {
 
     private static let formatoDia: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "es_ES")
-        f.timeZone = espana
+        f.locale = Textos.locale
+        f.timeZone = .autoupdatingCurrent
         f.dateFormat = "EEE d MMM"
         return f
     }()

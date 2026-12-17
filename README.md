@@ -2,38 +2,51 @@
 
 **Español** | [English](README.en.md)
 
-Indicador para iOS de la tarifa **pico / valle** de DeepSeek en hora de España: de un vistazo sabes si ahora mismo DeepSeek cobra precio completo (rojo, pico) o el 50 % menos (verde, valle), cuánto falta para el próximo cambio y puedes recibir avisos antes de que ocurra.
+Indicador para iOS de la tarifa **pico / valle** de DeepSeek en la **hora local de tu sistema**: de un vistazo sabes si ahora mismo DeepSeek cobra precio completo (rojo, pico) o el 50 % menos (verde, valle), cuánto cuestan los tokens del modelo que elijas, cuánto falta para el próximo cambio y puedes recibir avisos antes de que ocurra.
 
-> Proyecto personal y no oficial. No está afiliado ni respaldado por DeepSeek. Desarrollado en Windows con [SwiftWin Studio](https://github.com/Dadon-11/SwiftWin-Studio), sin Mac.
+> Proyecto personal y no oficial. No está afiliado ni respaldado por DeepSeek. Desarrollado por **WaPeR** en Windows con [SwiftWin Studio](https://github.com/Dadon-11/SwiftWin-Studio), sin Mac.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Pantalla principal de DeepPeak en horario valle" width="300">
+  <img src="docs/screenshot.png" alt="Pantalla principal de DeepPeak en horario valle" width="240">
   &nbsp;&nbsp;
-  <img src="docs/icon.png" alt="Icono de DeepPeak" width="220">
+  <img src="docs/ajustes.png" alt="Ajustes de DeepPeak: modelo y precios editables" width="240">
+  &nbsp;&nbsp;
+  <img src="docs/avisos.png" alt="Avisos de DeepPeak" width="240">
+  <br>
+  <img src="docs/icon.png" alt="Icono de DeepPeak" width="180">
 </p>
 
 ## Qué hace
 
 - **Estado en tiempo real** (se actualiza cada segundo): tarjeta verde si DeepSeek está en horario **valle** (precio reducido) o roja si está en **pico** (precio completo), con cuenta atrás hasta el siguiente cambio.
-- **Hora en España** en grande y, justo debajo, la **hora en China** en pequeño, ambas en tiempo real.
-- **Horario de hoy**: ventanas de pico del día y el resto como valle.
-- **Próximos cambios**: lista de los siguientes pasos entre pico y valle con día y hora.
+- **Hora local** en grande, siguiendo la **zona horaria del sistema** (ya no se fija la hora de España) y, justo debajo, la **hora en China** en pequeño.
+- **Precio actual** del modelo elegido bajo el estado: **Entrada**, **Salida** y **Caché** en dólares por 1M tokens. En pico se muestra el precio completo y en valle exactamente la mitad.
+- **Tres modelos** para elegir en Ajustes:
+  - **DeepSeek V4.1 Flash 1214** y **DeepSeek V4.1 Flash 1017**: `$0.30 / $1.20 / $0.006` por 1M tokens en pico.
+  - **DeepSeek V4 Pro 0813**: `$1.32 / $3.96 / $0.044` por 1M tokens en pico.
+  - La elección se guarda y es la que manda en la pantalla principal.
+- **Precios editables**: en Ajustes puedes cambiar Entrada, Salida y Caché de cada modelo por si consigues mejores precios. Por defecto vienen los oficiales; si vacías un campo, vuelve al oficial. En valle se aplica siempre la mitad.
+- **Idioma según la región**: la interfaz y los avisos salen en **español** si la región del sistema es **España** y en **inglés** en cualquier otra región.
+- **Horario de hoy**: ventanas de pico del día y el resto como valle, en tu hora local.
+- **Próximos cambios**: lista de los siguientes pasos entre pico y valle con día y hora locales.
 - **Avisos** (notificaciones locales):
   - al empezar o terminar el horario pico (interruptor «Cuando empieza o termina el horario»);
   - con antelación configurable: **5, 10, 15 o 30 minutos antes**;
   - con sonido activado o desactivado;
   - se programan para los próximos 6 días.
 - **Pantalla principal sin scroll**: todo cabe de una vez; solo se activa desplazamiento si el tamaño de letra de accesibilidad es extremo.
-- **Icono propio**: el pez de la app sobre el verde valle de la interfaz, con un reloj de contorno simple marcando las **11:00** (inicio del horario valle en España en invierno).
+- **Cabecera propia**: título «DeepPeak» y, en la misma línea, una cápsula con los botones de **Avisos** (campana) y **Ajustes** (engranaje).
+- **Icono propio**: el pez de la app sobre el verde valle de la interfaz, con un reloj de contorno simple marcando las **11:00**.
 
 ## Horario de DeepSeek
 
 Comprobado en la página oficial de precios el **17/12/2026**:
 
 - **Pico**: lunes a viernes, `01:00–04:00` y `06:00–10:00` **UTC**.
-  - En España peninsular (CET, invierno): `02:00–05:00` y `07:00–11:00`.
+  - En España peninsular (CET, invierno) son las `02:00–05:00` y `07:00–11:00`; en verano, una hora menos.
   - En China (UTC+8): `09:00–12:00` y `14:00–18:00`.
 - **Valle**: todo lo demás (noches, fines de semana y festivos chinos), a mitad de precio.
+- La app muestra todas las horas en la **zona horaria del sistema** y calcula los «días» según tu calendario local.
 - Los **festivos chinos** son valle todo el día. DeepSeek no publica la lista de fechas, así que `festivosChina` está vacío en `Sources/DeepSeekSchedule.swift`; puedes añadir ahí los días que quieras tratar como festivo (`"aaaa-MM-dd"`).
 
 ## Widget: pendiente
@@ -44,7 +57,7 @@ La lógica de tarifas está aislada a propósito en `Sources/DeepSeekSchedule.sw
 
 ## Instalación
 
-1. Descarga el IPA de la última release: [`DeepPeak-1.0-unsigned.ipa`](../../releases/latest).
+1. Descarga el IPA de la release: [`DeepPeak-0.2-unsigned.ipa`](../../releases/latest).
 2. El IPA está **sin firmar**: fírmalo e instálalo con tu propia cuenta de Apple usando Sideloadly, AltStore o Plumesign.
 3. Con una cuenta gratuita de Apple, la instalación **caduca a los 7 días** y hay que volver a firmarla.
 
@@ -54,7 +67,7 @@ Para compilarlo tú mismo hace falta [SwiftWin Studio](https://github.com/Dadon-
 swiftwin build --ipa
 ```
 
-El bundle id es `com.waper.deepseektarifa` y la versión actual es la `1.0` (build `1`).
+El bundle id es `com.waper.deepseektarifa` y la versión actual es la `0.2` (build `1`).
 
 ## Estructura del proyecto
 
@@ -63,18 +76,22 @@ DeepSeekTarifa/
 ├── swiftwin.toml                 # Configuración de SwiftWin (nombre, bundle id, versión)
 ├── Sources/
 │   ├── DeepSeekTarifaApp.swift   # Punto de entrada de la app
-│   ├── ContentView.swift         # Pantalla principal y tarjetas
-│   ├── DeepSeekSchedule.swift    # Lógica de horario pico/valle (sin SwiftUI)
+│   ├── ContentView.swift         # Pantalla principal, cabecera y tarjetas
+│   ├── DeepSeekSchedule.swift    # Lógica de horario pico/valle (sin SwiftUI) y formato local
+│   ├── ModeloDeepSeek.swift      # Modelos disponibles y tarifas oficiales
+│   ├── Textos.swift              # Textos en español / inglés según la región
+│   ├── Ajustes.swift             # Preferencias persistidas (modelo, precios, avisos)
+│   ├── AjustesGenerales.swift    # Hoja de Ajustes: modelo, precios editables y acerca de
 │   ├── AjustesAvisos.swift       # Hoja de configuración de avisos
-│   ├── Ajustes.swift             # Preferencias persistidas (UserDefaults)
 │   └── Notificaciones.swift      # Programación de notificaciones locales
 ├── Assets.xcassets/
 │   └── AppIcon.appiconset/       # Icono 1024×1024
-└── docs/                         # Captura e icono para el README
+└── docs/                         # Capturas e icono para el README
 ```
 
 ## Notas
 
 - La app es solo para iPhone (SwiftUI, iOS 17+); no hay versión para iPad, Mac, reloj ni visionOS.
 - Los avisos dependen de que iOS tenga la app instalada y con permiso de notificaciones; al reinstalar o caducar la firma hay que volver a conceder permiso.
+- Los precios son orientativos y se basan en las tarifas publicadas por DeepSeek; pueden editarse en Ajustes.
 - DeepSeek y sus marcas pertenecen a sus respectivos propietarios.

@@ -17,67 +17,98 @@ extension Tarifa {
 struct ContentView: View {
     @EnvironmentObject private var ajustes: Ajustes
     @EnvironmentObject private var notificaciones: NotificationScheduler
+    @State private var mostrarAvisos = false
     @State private var mostrarAjustes = false
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 8) {
+            cabecera
+
             TimelineView(.periodic(from: .now, by: 1)) { contexto in
                 let ahora = contexto.date
                 let tarifa = DeepSeekSchedule.tarifa(en: ahora)
                 let siguiente = DeepSeekSchedule.siguienteTransicion(despues: ahora)
 
-                ViewThatFits(in: .vertical) {
+                ScrollView {
                     contenido(ahora: ahora, tarifa: tarifa, siguiente: siguiente)
-                    ScrollView {
-                        contenido(ahora: ahora, tarifa: tarifa, siguiente: siguiente)
-                    }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollIndicators(.hidden)
             }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("DeepPeak")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        mostrarAjustes = true
-                    } label: {
-                        Image(systemName: "bell.badge")
-                    }
-                    .accessibilityLabel("Avisos")
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Color(.systemGroupedBackground))
+        .sheet(isPresented: $mostrarAvisos) {
+            AjustesAvisos()
+                .environmentObject(ajustes)
+                .environmentObject(notificaciones)
+        }
+        .sheet(isPresented: $mostrarAjustes) {
+            AjustesGenerales()
+                .environmentObject(ajustes)
+        }
+        .task {
+            await notificaciones.refrescarPermiso()
+            await notificaciones.reprogramar(ajustes: ajustes)
+        }
+        .onChange(of: ajustes.avisosActivos) { _, activo in
+            Task {
+                if activo && !notificaciones.autorizado {
+                    await notificaciones.pedirPermiso()
                 }
-            }
-            .sheet(isPresented: $mostrarAjustes) {
-                AjustesAvisos()
-                    .environmentObject(ajustes)
-                    .environmentObject(notificaciones)
-            }
-            .task {
-                await notificaciones.refrescarPermiso()
                 await notificaciones.reprogramar(ajustes: ajustes)
             }
-            .onChange(of: ajustes.avisosActivos) { _, activo in
-                Task {
-                    if activo && !notificaciones.autorizado {
-                        await notificaciones.pedirPermiso()
-                    }
-                    await notificaciones.reprogramar(ajustes: ajustes)
-                }
-            }
-            .onChange(of: ajustes.avisarAlCambiar) { _, _ in reprogramar() }
-            .onChange(of: ajustes.avisarAntes) { _, _ in reprogramar() }
-            .onChange(of: ajustes.minutosAntes) { _, _ in reprogramar() }
-            .onChange(of: ajustes.conSonido) { _, _ in reprogramar() }
         }
+        .onChange(of: ajustes.avisarAlCambiar) { _, _ in reprogramar() }
+        .onChange(of: ajustes.avisarAntes) { _, _ in reprogramar() }
+        .onChange(of: ajustes.minutosAntes) { _, _ in reprogramar() }
+        .onChange(of: ajustes.conSonido) { _, _ in reprogramar() }
+    }
+
+    private var cabecera: some View {
+        HStack(spacing: 12) {
+            Text("DeepPeak")
+                .font(.system(size: 32, weight: .bold, design: .rounded))
+            Spacer(minLength: 8)
+
+            HStack(spacing: 0) {
+                botonCabecera("bell.badge", Textos.avisos) { mostrarAvisos = true }
+                botonCabecera("gearshape", Textos.ajustes) { mostrarAjustes = true }
+            }
+            .background(Capsule().fill(Color(.secondarySystemFill)))
+            .overlay(Capsule().strokeBorder(.white.opacity(0.10), lineWidth: 0.8))
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 4)
+    }
+
+    private func botonCabecera(_ icono: String, _ etiqueta: String, accion: @escaping () -> Void) -> some View {
+        Button(action: accion) {
+            Image(systemName: icono)
+                .font(.system(size: 19, weight: .semibold))
+                .foregroundStyle(.primary)
+                .frame(width: 46, height: 40)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(etiqueta)
     }
 
     private func contenido(ahora: Date, tarifa: Tarifa, siguiente: Transicion?) -> some View {
-        VStack(spacing: 18) {
-            TarjetaEstado(tarifa: tarifa, ahora: ahora, siguiente: siguiente)
+        VStack(spacing: 12) {
+            TarjetaEstado(
+                tarifa: tarifa,
+                ahora: ahora,
+                siguiente: siguiente,
+                modelo: ajustes.modelo,
+                precios: ajustes.precios(para: ajustes.modelo, tarifa: tarifa)
+            )
             TarjetaHorarioHoy(ahora: ahora)
             TarjetaProximosCambios(ahora: ahora)
         }
         .padding(.horizontal, 20)
-        .padding(.bottom, 12)
+        .padding(.bottom, 6)
     }
 
     private func reprogramar() {
@@ -91,18 +122,20 @@ struct TarjetaEstado: View {
     let tarifa: Tarifa
     let ahora: Date
     let siguiente: Transicion?
+    let modelo: ModeloDeepSeek
+    let precios: PreciosDeepSeek
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 14) {
                 LogoDeepSeek()
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text("HORA EN ESPAÑA")
+                    Text(Textos.horaLocal)
                         .font(.system(size: 10, weight: .bold))
                         .tracking(1.1)
                         .foregroundStyle(.white.opacity(0.75))
-                    Text(DeepSeekSchedule.horaEspana(ahora))
+                    Text(DeepSeekSchedule.horaLocal(ahora))
                         .font(.system(size: 34, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(.white)
@@ -115,12 +148,12 @@ struct TarjetaEstado: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("AHORA MISMO")
+                Text(Textos.ahoraMismo)
                     .font(.system(size: 11, weight: .bold))
                     .tracking(1.4)
                     .foregroundStyle(.white.opacity(0.8))
 
-                Text("DeepSeek está en horario \(tarifa.corto)")
+                Text(Textos.estado(tarifa))
                     .font(.system(size: 28, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
@@ -133,16 +166,14 @@ struct TarjetaEstado: View {
                 .foregroundStyle(.white.opacity(0.92))
             }
 
-            if let siguiente {
-                Rectangle()
-                    .fill(.white.opacity(0.22))
-                    .frame(height: 1)
+            PrecioActual(modelo: modelo, precios: precios)
 
+            if let siguiente {
                 HStack(spacing: 10) {
                     Image(systemName: "arrow.triangle.2.circlepath")
                         .font(.system(size: 16, weight: .semibold))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("A las \(DeepSeekSchedule.horaEspana(siguiente.fecha)) pasa a horario \(siguiente.tarifa.corto)")
+                        Text(Textos.cambio(DeepSeekSchedule.horaLocal(siguiente.fecha), siguiente.tarifa))
                             .font(.subheadline.weight(.semibold))
                         Text(DeepSeekSchedule.cuentaAtras(hasta: siguiente.fecha, desde: ahora))
                             .font(.caption)
@@ -153,7 +184,7 @@ struct TarjetaEstado: View {
                 .foregroundStyle(.white)
             }
         }
-        .padding(22)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(fondo)
         .shadow(color: tarifa.colorOscuro.opacity(0.35), radius: 16, x: 0, y: 10)
@@ -175,6 +206,67 @@ struct TarjetaEstado: View {
                     .offset(x: 70, y: -90)
             }
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+}
+
+/// Precios del modelo elegido para la tarifa vigente (pico o valle).
+struct PrecioActual: View {
+    let modelo: ModeloDeepSeek
+    let precios: PreciosDeepSeek
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 0) {
+                PrecioColumna(titulo: Textos.entrada, valor: Textos.precio(precios.entrada))
+                separador
+                PrecioColumna(titulo: Textos.salida, valor: Textos.precio(precios.salida))
+                separador
+                PrecioColumna(titulo: Textos.cache, valor: Textos.precio(precios.cache))
+            }
+
+            Text("\(modelo.nombre) · \(Textos.porMillon)")
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.white.opacity(0.72))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, alignment: .center)
+        }
+        .padding(.vertical, 9)
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(.white.opacity(0.12))
+        )
+    }
+
+    private var separador: some View {
+        Rectangle()
+            .fill(.white.opacity(0.22))
+            .frame(width: 1, height: 26)
+    }
+}
+
+struct PrecioColumna: View {
+    let titulo: String
+    let valor: String
+
+    var body: some View {
+        VStack(spacing: 3) {
+            Text(titulo)
+                .font(.system(size: 9, weight: .bold))
+                .tracking(0.6)
+                .foregroundStyle(.white.opacity(0.7))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+            Text(valor)
+                .font(.system(size: 16, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -211,13 +303,13 @@ struct Tarjeta<Contenido: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             Label(titulo, systemImage: icono)
                 .font(.headline)
             contenido
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
+        .padding(15)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
@@ -232,12 +324,12 @@ struct TarjetaHorarioHoy: View {
 
     var body: some View {
         let info = DeepSeekSchedule.horarioHoy(ahora)
-        Tarjeta(titulo: "Horario de hoy", icono: "calendar") {
-            if info.esFinDeSemana {
-                FilaHorario(color: .green, etiqueta: "Valle", valor: "todo el día")
+        Tarjeta(titulo: Textos.horarioHoy, icono: "calendar") {
+            if info.todoElDiaValle {
+                FilaHorario(color: .green, etiqueta: Textos.valle, valor: Textos.todoElDia)
             } else {
-                FilaHorario(color: .red, etiqueta: "Pico", valor: info.ventanasPico.joined(separator: "  ·  "))
-                FilaHorario(color: .green, etiqueta: "Valle", valor: "el resto del día")
+                FilaHorario(color: .red, etiqueta: Textos.pico, valor: info.ventanasPico.joined(separator: "  ·  "))
+                FilaHorario(color: .green, etiqueta: Textos.valle, valor: Textos.restoDelDia)
             }
         }
     }
@@ -255,7 +347,7 @@ struct FilaHorario: View {
                 .frame(width: 9, height: 9)
             Text(etiqueta)
                 .font(.subheadline.weight(.semibold))
-                .frame(width: 46, alignment: .leading)
+                .frame(minWidth: 60, alignment: .leading)
             Text(valor)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -271,9 +363,9 @@ struct TarjetaProximosCambios: View {
 
     var body: some View {
         let cambios = Array(DeepSeekSchedule.transiciones(desde: ahora, dias: 4).prefix(4))
-        Tarjeta(titulo: "Próximos cambios", icono: "clock") {
+        Tarjeta(titulo: Textos.proximosCambios, icono: "clock") {
             if cambios.isEmpty {
-                Text("Sin cambios previstos.")
+                Text(Textos.sinCambios)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else {
@@ -285,7 +377,7 @@ struct TarjetaProximosCambios: View {
                         Text(DeepSeekSchedule.etiquetaDia(cambio.fecha, desde: ahora))
                             .font(.subheadline)
                             .frame(width: 72, alignment: .leading)
-                        Text(DeepSeekSchedule.horaEspana(cambio.fecha))
+                        Text(DeepSeekSchedule.horaLocal(cambio.fecha))
                             .font(.subheadline.weight(.semibold))
                             .monospacedDigit()
                         Spacer(minLength: 0)
