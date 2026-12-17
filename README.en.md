@@ -25,7 +25,7 @@ An iOS indicator for DeepSeek's **peak / off-peak** pricing in your **system's l
   - **DeepSeek V4.1 Flash 1214** and **DeepSeek V4.1 Flash 1017**: `$0.30 / $1.20 / $0.006` per 1M tokens at peak.
   - **DeepSeek V4 Pro 0813**: `$1.32 / $3.96 / $0.044` per 1M tokens at peak.
   - The choice is saved and drives the main screen.
-- **Editable prices**: in Settings you can change Input, Output and Cache hit for each model if you get better prices. Official prices are used by default; clearing a field restores the official one. Off-peak always applies half.
+- **Editable prices**: in Settings you can change Input, Output and Cache hit for each model if you get better prices. Official prices are used by default; clearing a field restores the official one. Off-peak always applies half, with up to 4 decimals so amounts such as `$0.0015` are shown.
 - **Language by region**: the interface and notifications are in **Spanish** when the system region is **Spain** and in **English** for any other region.
 - **Today's schedule**: today's peak windows and everything else as off-peak, in your local time.
 - **Upcoming changes**: the next peak/off-peak transitions with local day and time.
@@ -36,7 +36,7 @@ An iOS indicator for DeepSeek's **peak / off-peak** pricing in your **system's l
   - scheduled for the next 6 days.
 - **No scrolling on the main screen**: everything fits at once; scrolling only kicks in for extreme accessibility text sizes.
 - **Custom header**: the «DeepPeak» title with a capsule holding the **Notifications** (bell) and **Settings** (gear) buttons on the same line.
-- **Custom icon**: the app's fish over the off-peak green of the UI, with a simple outline clock showing **11:00**.
+- **Custom icon and branding**: DeepSeek's official whale logo in white over the off-peak green of the UI, with a simple outline clock showing **11:00** on the app icon and the same whale without the clock on the main card.
 
 ## DeepSeek schedule
 
@@ -57,7 +57,7 @@ The pricing logic is deliberately isolated in `Sources/DeepSeekSchedule.swift`, 
 
 ## Installation
 
-1. Download the IPA from the release: [`DeepPeak-0.2-unsigned.ipa`](../../releases/latest).
+1. Download the IPA from the release: [`DeepPeak-0.2.1-unsigned.ipa`](../../releases/latest).
 2. The IPA is **unsigned**: sign and install it with your own Apple account using Sideloadly, AltStore or Plumesign.
 3. With a free Apple account, the install **expires after 7 days** and has to be re-signed.
 
@@ -67,7 +67,7 @@ To build it yourself you need [SwiftWin Studio](https://github.com/Dadon-11/Swif
 swiftwin build --ipa
 ```
 
-The bundle id is `com.waper.deepseektarifa` and the current version is `0.2` (build `1`).
+The bundle id is `com.waper.deepseektarifa` and the current version is `0.2.1` (build `1`).
 
 ## Project layout
 
@@ -85,7 +85,8 @@ DeepSeekTarifa/
 │   ├── AjustesAvisos.swift       # Notification settings sheet
 │   └── Notificaciones.swift      # Local notification scheduling
 ├── Assets.xcassets/
-│   └── AppIcon.appiconset/       # 1024×1024 icon
+│   ├── AppIcon.appiconset/       # 1024×1024 icon (whale + 11:00 clock)
+│   └── Ballena.imageset/         # White whale without clock for the main screen
 └── docs/                         # Screenshots and icon for the README
 ```
 

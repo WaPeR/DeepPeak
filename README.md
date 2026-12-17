@@ -25,7 +25,7 @@ Indicador para iOS de la tarifa **pico / valle** de DeepSeek en la **hora local 
   - **DeepSeek V4.1 Flash 1214** y **DeepSeek V4.1 Flash 1017**: `$0.30 / $1.20 / $0.006` por 1M tokens en pico.
   - **DeepSeek V4 Pro 0813**: `$1.32 / $3.96 / $0.044` por 1M tokens en pico.
   - La elección se guarda y es la que manda en la pantalla principal.
-- **Precios editables**: en Ajustes puedes cambiar Entrada, Salida y Caché de cada modelo por si consigues mejores precios. Por defecto vienen los oficiales; si vacías un campo, vuelve al oficial. En valle se aplica siempre la mitad.
+- **Precios editables**: en Ajustes puedes cambiar Entrada, Salida y Caché de cada modelo por si consigues mejores precios. Por defecto vienen los oficiales; si vacías un campo, vuelve al oficial. En valle se aplica siempre la mitad, con hasta 4 decimales para mostrar importes como `$0.0015`.
 - **Idioma según la región**: la interfaz y los avisos salen en **español** si la región del sistema es **España** y en **inglés** en cualquier otra región.
 - **Horario de hoy**: ventanas de pico del día y el resto como valle, en tu hora local.
 - **Próximos cambios**: lista de los siguientes pasos entre pico y valle con día y hora locales.
@@ -36,7 +36,7 @@ Indicador para iOS de la tarifa **pico / valle** de DeepSeek en la **hora local 
   - se programan para los próximos 6 días.
 - **Pantalla principal sin scroll**: todo cabe de una vez; solo se activa desplazamiento si el tamaño de letra de accesibilidad es extremo.
 - **Cabecera propia**: título «DeepPeak» y, en la misma línea, una cápsula con los botones de **Avisos** (campana) y **Ajustes** (engranaje).
-- **Icono propio**: el pez de la app sobre el verde valle de la interfaz, con un reloj de contorno simple marcando las **11:00**.
+- **Icono y marca propios**: la ballena del logo oficial de DeepSeek en blanco sobre el verde valle de la interfaz, con un reloj de contorno simple marcando las **11:00** en el icono de la app y la misma ballena sin reloj en la tarjeta principal.
 
 ## Horario de DeepSeek
 
@@ -57,7 +57,7 @@ La lógica de tarifas está aislada a propósito en `Sources/DeepSeekSchedule.sw
 
 ## Instalación
 
-1. Descarga el IPA de la release: [`DeepPeak-0.2-unsigned.ipa`](../../releases/latest).
+1. Descarga el IPA de la release: [`DeepPeak-0.2.1-unsigned.ipa`](../../releases/latest).
 2. El IPA está **sin firmar**: fírmalo e instálalo con tu propia cuenta de Apple usando Sideloadly, AltStore o Plumesign.
 3. Con una cuenta gratuita de Apple, la instalación **caduca a los 7 días** y hay que volver a firmarla.
 
@@ -67,7 +67,7 @@ Para compilarlo tú mismo hace falta [SwiftWin Studio](https://github.com/Dadon-
 swiftwin build --ipa
 ```
 
-El bundle id es `com.waper.deepseektarifa` y la versión actual es la `0.2` (build `1`).
+El bundle id es `com.waper.deepseektarifa` y la versión actual es la `0.2.1` (build `1`).
 
 ## Estructura del proyecto
 
@@ -85,7 +85,8 @@ DeepSeekTarifa/
 │   ├── AjustesAvisos.swift       # Hoja de configuración de avisos
 │   └── Notificaciones.swift      # Programación de notificaciones locales
 ├── Assets.xcassets/
-│   └── AppIcon.appiconset/       # Icono 1024×1024
+│   ├── AppIcon.appiconset/       # Icono 1024×1024 (ballena + reloj 11:00)
+│   └── Ballena.imageset/         # Ballena blanca sin reloj para la pantalla principal
 └── docs/                         # Capturas e icono para el README
 ```
 

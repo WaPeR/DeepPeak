@@ -126,9 +126,17 @@ enum Textos {
 
     // MARK: - Precios
 
+    /// Formato de precios: hasta 4 decimales, sin ceros sobrantes y con un mínimo de 2
+    /// (0.15 → $0.15, 0.60 → $0.60, 0.006 → $0.006, 0.0015 → $0.0015).
     static func precio(_ valor: Double) -> String {
-        let decimales = valor < 0.1 ? 3 : 2
-        return "$" + String(format: "%.\(decimales)f", valor)
+        let redondeado = (valor * 10000).rounded() / 10000
+        let texto = String(format: "%.4f", redondeado)
+        let partes = texto.split(separator: ".", omittingEmptySubsequences: false)
+        var decimales = partes.count > 1 ? String(partes[1]) : ""
+        while decimales.count > 2 && decimales.hasSuffix("0") {
+            decimales.removeLast()
+        }
+        return "$\(partes[0]).\(decimales)"
     }
 
     /// Número sin símbolo de moneda, para los campos editables de Ajustes.

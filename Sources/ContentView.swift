@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 extension Tarifa {
     var color: Color {
@@ -270,17 +271,25 @@ struct PrecioColumna: View {
     }
 }
 
-/// Marca de la app. Sustituye el símbolo por el logo definitivo cuando lo tengas:
-/// basta con ponerlo en Assets.xcassets y cambiar el `Image` de aquí.
+/// Marca de la app: la ballena oficial de DeepSeek en blanco, sin reloj.
 struct LogoDeepSeek: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .fill(.white.opacity(0.18))
                 .frame(width: 56, height: 56)
-            Image(systemName: "fish.fill")
-                .font(.system(size: 25, weight: .bold))
-                .foregroundStyle(.white)
+            // SwiftWin copia los PNG como recursos sueltos (sin Assets.car), así que
+            // la ballena se carga con UIImage(named:) en lugar de Image("Ballena").
+            if let ballena = UIImage(named: "Ballena") {
+                Image(uiImage: ballena)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 38, height: 29)
+            } else {
+                Image(systemName: "fish.fill")
+                    .font(.system(size: 25, weight: .bold))
+                    .foregroundStyle(.white)
+            }
         }
         .overlay(
             RoundedRectangle(cornerRadius: 18, style: .continuous)

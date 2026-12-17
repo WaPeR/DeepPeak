@@ -1,0 +1,23 @@
+{
+  "images" : [
+    {
+      "filename" : "ballena.png",
+      "idiom" : "universal",
+      "scale" : "1x"
+    },
+    {
+      "filename" : "ballena@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
+    },
+    {
+      "filename" : "ballena@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    }
+  ],
+  "info" : {
+    "author" : "swiftwin",
+    "version" : 1
+  }
+}
