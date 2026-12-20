@@ -335,7 +335,7 @@ struct TarjetaHorarioHoy: View {
         let info = DeepSeekSchedule.horarioHoy(ahora)
         Tarjeta(titulo: Textos.horarioHoy, icono: "calendar") {
             if info.todoElDiaValle {
-                FilaHorario(color: .green, etiqueta: Textos.valle, valor: Textos.todoElDia)
+                FilaHorario(color: .green, etiqueta: Textos.valle, valor: Textos.detalleTodoElDia(info.motivo))
             } else {
                 FilaHorario(color: .red, etiqueta: Textos.pico, valor: info.ventanasPico.joined(separator: "  ·  "))
                 FilaHorario(color: .green, etiqueta: Textos.valle, valor: Textos.restoDelDia)

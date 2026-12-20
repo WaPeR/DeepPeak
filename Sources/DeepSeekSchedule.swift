@@ -16,10 +16,20 @@ struct Transicion {
     let tarifa: Tarifa
 }
 
+/// Motivo por el que un día local es valle de principio a fin.
+enum MotivoValleTodoElDia {
+    /// Sábado o domingo en el calendario local.
+    case finDeSemana
+    /// Festivo oficial en China (tiene prioridad si cae en fin de semana).
+    case festivoChino
+}
+
 struct HorarioDelDia {
     let ventanasPico: [String]
     /// true si el día local no tiene ninguna ventana de pico (fin de semana o festivo).
     let todoElDiaValle: Bool
+    /// Por qué es valle todo el día; nil si hay ventanas de pico o si es un caso raro de zona horaria.
+    let motivo: MotivoValleTodoElDia?
 }
 
 /// Horario de precios de DeepSeek.
@@ -41,8 +51,29 @@ struct DeepSeekSchedule {
     static let ventanasPicoUTC: [Range<Int>] = [1..<4, 6..<10]
 
     /// Festivos chinos (formato "aaaa-MM-dd", día en hora de China): valle todo el día.
-    /// DeepSeek no publica la lista de días, así que añade aquí los que quieras tratar como festivo.
-    static let festivosChina: Set<String> = []
+    /// Fuente: Consejo de Estado de China, 国办发明电〔2026〕10号 (5/11/2026).
+    /// https://www.gov.cn/zhengce/content/202611/content_7085101.htm
+    static let festivosChina: Set<String> = [
+        // Año Nuevo
+        "2027-01-01", "2027-01-02", "2027-01-03",
+        // Año Nuevo chino
+        "2027-02-05", "2027-02-06", "2027-02-07",
+        "2027-02-08", "2027-02-09", "2027-02-10",
+        "2027-02-11", "2027-02-12", "2027-02-13",
+        // Qingming
+        "2027-04-03", "2027-04-04", "2027-04-05",
+        // Día del Trabajo
+        "2027-05-01", "2027-05-02", "2027-05-03",
+        "2027-05-04", "2027-05-05",
+        // Dragon Boat
+        "2027-06-09",
+        // Medio Otoño
+        "2027-09-15",
+        // Día Nacional
+        "2027-10-01", "2027-10-02", "2027-10-03",
+        "2027-10-04", "2027-10-05", "2027-10-06",
+        "2027-10-07",
+    ]
 
     // MARK: - Cálculo
 
@@ -104,7 +135,7 @@ struct DeepSeekSchedule {
         let cal = calendarioLocal
         let inicio = cal.startOfDay(for: ref)
         guard let fin = cal.date(byAdding: .day, value: 1, to: inicio) else {
-            return HorarioDelDia(ventanasPico: [], todoElDiaValle: true)
+            return HorarioDelDia(ventanasPico: [], todoElDiaValle: true, motivo: nil)
         }
 
         var intervalos: [(Date, Date)] = []
@@ -127,7 +158,20 @@ struct DeepSeekSchedule {
 
         intervalos.sort { $0.0 < $1.0 }
         let ventanas = intervalos.map { "\(horaLocal($0.0)) – \(horaLocal($0.1))" }
-        return HorarioDelDia(ventanasPico: ventanas, todoElDiaValle: ventanas.isEmpty)
+        let todoElDiaValle = ventanas.isEmpty
+
+        var motivo: MotivoValleTodoElDia?
+        if todoElDiaValle {
+            // El día local abarca una o dos fechas en China: si alguna es festiva, manda el festivo.
+            if esFestivoChino(inicio) || esFestivoChino(fin.addingTimeInterval(-1)) {
+                motivo = .festivoChino
+            } else {
+                let diaLocal = cal.component(.weekday, from: ref)
+                if diaLocal == 1 || diaLocal == 7 { motivo = .finDeSemana }
+            }
+        }
+
+        return HorarioDelDia(ventanasPico: ventanas, todoElDiaValle: todoElDiaValle, motivo: motivo)
     }
 
     // MARK: - Formato

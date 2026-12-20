@@ -22,7 +22,18 @@ enum Textos {
     static var pico: String { t("Pico", "Peak") }
     static var valle: String { t("Valle", "Off-peak") }
     static var todoElDia: String { t("todo el día", "all day") }
+    static var finDeSemana: String { t("Fin de semana", "Weekend") }
+    static var festivoChina: String { t("Festivo en China", "Chinese holiday") }
     static var restoDelDia: String { t("el resto del día", "the rest of the day") }
+
+    /// Texto de la tarjeta «Horario de hoy» cuando es valle todo el día.
+    static func detalleTodoElDia(_ motivo: MotivoValleTodoElDia?) -> String {
+        switch motivo {
+        case .finDeSemana: "\(todoElDia) · \(finDeSemana)"
+        case .festivoChino: "\(todoElDia) · \(festivoChina)"
+        case nil: todoElDia
+        }
+    }
     static var proximosCambios: String { t("Próximos cambios", "Upcoming changes") }
     static var sinCambios: String { t("Sin cambios previstos.", "No upcoming changes.") }
     static var hoy: String { t("Hoy", "Today") }

@@ -27,7 +27,7 @@ Indicador para iOS de la tarifa **pico / valle** de DeepSeek en la **hora local 
   - La elección se guarda y es la que manda en la pantalla principal.
 - **Precios editables**: en Ajustes puedes cambiar Entrada, Salida y Caché de cada modelo por si consigues mejores precios. Por defecto vienen los oficiales; si vacías un campo, vuelve al oficial. En valle se aplica siempre la mitad, con hasta 4 decimales para mostrar importes como `$0.0015`.
 - **Idioma según la región**: la interfaz y los avisos salen en **español** si la región del sistema es **España** y en **inglés** en cualquier otra región.
-- **Horario de hoy**: ventanas de pico del día y el resto como valle, en tu hora local.
+- **Horario de hoy**: ventanas de pico del día y el resto como valle, en tu hora local. Si es valle todo el día, indica el motivo: «todo el día · Fin de semana» o «todo el día · Festivo en China».
 - **Próximos cambios**: lista de los siguientes pasos entre pico y valle con día y hora locales.
 - **Avisos** (notificaciones locales):
   - al empezar o terminar el horario pico (interruptor «Cuando empieza o termina el horario»);
@@ -47,7 +47,7 @@ Comprobado en la página oficial de precios el **17/12/2026**:
   - En China (UTC+8): `09:00–12:00` y `14:00–18:00`.
 - **Valle**: todo lo demás (noches, fines de semana y festivos chinos), a mitad de precio.
 - La app muestra todas las horas en la **zona horaria del sistema** y calcula los «días» según tu calendario local.
-- Los **festivos chinos** son valle todo el día. DeepSeek no publica la lista de fechas, así que `festivosChina` está vacío en `Sources/DeepSeekSchedule.swift`; puedes añadir ahí los días que quieras tratar como festivo (`"aaaa-MM-dd"`).
+- Los **festivos chinos** son valle todo el día. La app incluye los días oficiales de **2027** en `festivosChina` (`Sources/DeepSeekSchedule.swift`), según el aviso del Consejo de Estado chino; para años siguientes basta con añadir sus fechas (`"aaaa-MM-dd"`).
 
 ## Widget: pendiente
 
@@ -57,7 +57,7 @@ La lógica de tarifas está aislada a propósito en `Sources/DeepSeekSchedule.sw
 
 ## Instalación
 
-1. Descarga el IPA de la release: [`DeepPeak-0.2.1-unsigned.ipa`](../../releases/latest).
+1. Descarga el IPA de la release: [`DeepPeak-0.2.2-unsigned.ipa`](../../releases/latest).
 2. El IPA está **sin firmar**: fírmalo e instálalo con tu propia cuenta de Apple usando Sideloadly, AltStore o Plumesign.
 3. Con una cuenta gratuita de Apple, la instalación **caduca a los 7 días** y hay que volver a firmarla.
 
@@ -67,7 +67,7 @@ Para compilarlo tú mismo hace falta [SwiftWin Studio](https://github.com/Dadon-
 swiftwin build --ipa
 ```
 
-El bundle id es `com.waper.deepseektarifa` y la versión actual es la `0.2.1` (build `1`).
+El bundle id es `com.waper.deepseektarifa` y la versión actual es la `0.2.2` (build `1`).
 
 ## Estructura del proyecto
 

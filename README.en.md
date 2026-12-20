@@ -27,7 +27,7 @@ An iOS indicator for DeepSeek's **peak / off-peak** pricing in your **system's l
   - The choice is saved and drives the main screen.
 - **Editable prices**: in Settings you can change Input, Output and Cache hit for each model if you get better prices. Official prices are used by default; clearing a field restores the official one. Off-peak always applies half, with up to 4 decimals so amounts such as `$0.0015` are shown.
 - **Language by region**: the interface and notifications are in **Spanish** when the system region is **Spain** and in **English** for any other region.
-- **Today's schedule**: today's peak windows and everything else as off-peak, in your local time.
+- **Today's schedule**: today's peak windows and everything else as off-peak, in your local time. When the whole day is off-peak, it shows why: "all day · Weekend" or "all day · Chinese holiday".
 - **Upcoming changes**: the next peak/off-peak transitions with local day and time.
 - **Notifications** (local notifications):
   - when peak hours start or end («Cuando empieza o termina el horario» toggle);
@@ -47,7 +47,7 @@ Checked on the official pricing page on **2026-12-17**:
   - China (UTC+8): `09:00–12:00` and `14:00–18:00`.
 - **Off-peak**: everything else (nights, weekends and Chinese holidays), at half price.
 - The app shows all times in the **system time zone** and works out "days" using your local calendar.
-- **Chinese holidays** are off-peak all day. DeepSeek does not publish the list of dates, so `festivosChina` is empty in `Sources/DeepSeekSchedule.swift`; you can add any dates you want treated as holidays there (`"yyyy-MM-dd"`).
+- **Chinese holidays** are off-peak all day. The app includes the official **2027** dates in `festivosChina` (`Sources/DeepSeekSchedule.swift`), based on the Chinese State Council notice; for later years just add their dates (`"yyyy-MM-dd"`).
 
 ## Widget: pending
 
@@ -57,7 +57,7 @@ The pricing logic is deliberately isolated in `Sources/DeepSeekSchedule.swift`, 
 
 ## Installation
 
-1. Download the IPA from the release: [`DeepPeak-0.2.1-unsigned.ipa`](../../releases/latest).
+1. Download the IPA from the release: [`DeepPeak-0.2.2-unsigned.ipa`](../../releases/latest).
 2. The IPA is **unsigned**: sign and install it with your own Apple account using Sideloadly, AltStore or Plumesign.
 3. With a free Apple account, the install **expires after 7 days** and has to be re-signed.
 
@@ -67,7 +67,7 @@ To build it yourself you need [SwiftWin Studio](https://github.com/Dadon-11/Swif
 swiftwin build --ipa
 ```
 
-The bundle id is `com.waper.deepseektarifa` and the current version is `0.2.1` (build `1`).
+The bundle id is `com.waper.deepseektarifa` and the current version is `0.2.2` (build `1`).
 
 ## Project layout
 
