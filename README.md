@@ -138,4 +138,4 @@ La lógica de tarifas está aislada a propósito en `Sources/DeepSeekSchedule.sw
 
 ## Licencia
 
-DeepPeak se distribuye bajo la **licencia MIT** — ver [LICENSE](LICENSE).
+MIT © 2026 Jose Angel (WaPeR). Consulta [LICENSE](LICENSE).

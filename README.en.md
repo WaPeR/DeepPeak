@@ -138,4 +138,4 @@ The pricing logic is deliberately isolated in `Sources/DeepSeekSchedule.swift`, 
 
 ## License
 
-DeepPeak is distributed under the **MIT License** — see [LICENSE](LICENSE).
+MIT © 2026 Jose Angel (WaPeR). See [LICENSE](LICENSE).
