@@ -1,22 +1,39 @@
-# DeepPeak
+<p align="center">
+  <img src="docs/icon.png" alt="DeepPeak icon" width="96" height="96">
+</p>
 
-[Español](README.md) | **English**
+<h1 align="center">DeepPeak</h1>
 
-An iOS indicator for DeepSeek's **peak / off-peak** pricing in your **system's local time zone**: at a glance you can tell whether DeepSeek is currently charging full price (red, peak) or 50 % less (green, off-peak), how much the tokens of your chosen model cost, how long until the next switch, and you can get notified before it happens.
+<p align="center"><strong>DeepSeek's peak / off-peak pricing on your iPhone, in your local time.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/WaPeR/DeepPeak/releases/latest"><img src="https://img.shields.io/github/v/release/WaPeR/DeepPeak?color=7b5cff&amp;label=release" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ee6a8" alt="License: MIT"></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/platform-iOS%2017%2B-0078d4?logo=apple&amp;logoColor=white" alt="Platform: iOS 17+"></a>
+  <a href="#development"><img src="https://img.shields.io/badge/built%20with-SwiftUI-F05138?logo=swift&amp;logoColor=white" alt="Built with SwiftUI"></a>
+</p>
+
+<p align="center"><a href="README.md">Español</a> · <strong>English</strong></p>
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshot.png" width="27%" alt="DeepPeak main screen during off-peak hours">
+  &nbsp;
+  <img src="docs/ajustes.png" width="27%" alt="DeepPeak settings: model and editable prices">
+  &nbsp;
+  <img src="docs/avisos.png" width="27%" alt="DeepPeak notifications: when and how far in advance to warn you">
+</p>
+
+<p align="center"><em>DeepPeak main screen, Settings and Notifications on an iPhone 13 Pro.</em></p>
+
+## What it is
+
+DeepPeak is an iOS indicator for DeepSeek's **peak / off-peak** pricing in your **system's local time zone**: at a glance you can tell whether DeepSeek is currently charging full price (red, peak) or 50 % less (green, off-peak), how much the tokens of your chosen model cost, how long until the next switch, and you can get notified before it happens.
 
 > Personal, unofficial project. Not affiliated with or endorsed by DeepSeek. Developed by **WaPeR** on Windows with [SwiftWin Studio](https://github.com/Dadon-11/SwiftWin-Studio), no Mac needed.
 
-<p align="center">
-  <img src="docs/screenshot.png" alt="DeepPeak main screen during off-peak hours" width="240">
-  &nbsp;&nbsp;
-  <img src="docs/ajustes.png" alt="DeepPeak settings: model and editable prices" width="240">
-  &nbsp;&nbsp;
-  <img src="docs/avisos.png" alt="DeepPeak notifications settings" width="240">
-  <br>
-  <img src="docs/icon.png" alt="DeepPeak icon" width="180">
-</p>
-
-## What it does
+## Features
 
 - **Live status** (updates every second): a green card when DeepSeek is in **off-peak** (discounted) hours or a red one during **peak** (full price), with a countdown to the next switch.
 - **Local time** in large text, following the **system time zone** (no longer fixed to Spain time) with **China time** in small text right underneath.
@@ -30,12 +47,12 @@ An iOS indicator for DeepSeek's **peak / off-peak** pricing in your **system's l
 - **Today's schedule**: today's peak windows and everything else as off-peak, in your local time. When the whole day is off-peak, it shows why: "all day · Weekend" or "all day · Chinese holiday".
 - **Upcoming changes**: the next peak/off-peak transitions with local day and time.
 - **Notifications** (local notifications):
-  - when peak hours start or end («Cuando empieza o termina el horario» toggle);
+  - when peak hours start or end (“When the schedule starts or ends” toggle);
   - advance warning, configurable to **5, 10, 15 or 30 minutes before**;
   - sound on or off;
   - scheduled for the next 6 days.
 - **No scrolling on the main screen**: everything fits at once; scrolling only kicks in for extreme accessibility text sizes.
-- **Custom header**: the «DeepPeak» title with a capsule holding the **Notifications** (bell) and **Settings** (gear) buttons on the same line.
+- **Custom header**: the “DeepPeak” title with a capsule holding the **Notifications** (bell) and **Settings** (gear) buttons on the same line.
 - **Custom icon and branding**: DeepSeek's official whale logo in white over the off-peak green of the UI, with a simple outline clock showing **11:00** on the app icon and the same whale without the clock on the main card.
 
 ## DeepSeek schedule
@@ -49,17 +66,36 @@ Checked on the official pricing page on **2026-12-17**:
 - The app shows all times in the **system time zone** and works out "days" using your local calendar.
 - **Chinese holidays** are off-peak all day. The app includes the official **2027** dates in `festivosChina` (`Sources/DeepSeekSchedule.swift`), based on the Chinese State Council notice; for later years just add their dates (`"yyyy-MM-dd"`).
 
-## Widget: pending
+## Requirements
 
-The **home screen widget is still pending**. SwiftWin Studio 0.1.2 only builds a single iPhone app and does not support app extensions (widgets), so it could not be included yet.
-
-The pricing logic is deliberately isolated in `Sources/DeepSeekSchedule.swift`, **without importing SwiftUI**, so it can be reused as-is by the widget extension once support is available (for example via `xtool` inside WSL).
+- iPhone with iOS 17 or later (the app is iPhone-only).
+- An Apple account and a signing tool (Sideloadly, AltStore or Plumesign) to install the unsigned IPA.
+- To build it yourself: [SwiftWin Studio](https://github.com/Dadon-11/SwiftWin-Studio) on Windows and an iPhone connected over USB.
 
 ## Installation
 
-1. Download the IPA from the release: [`DeepPeak-0.2.2-unsigned.ipa`](../../releases/latest).
+1. Download the IPA from the release: [`DeepPeak-0.2.2-unsigned.ipa`](https://github.com/WaPeR/DeepPeak/releases/latest).
 2. The IPA is **unsigned**: sign and install it with your own Apple account using Sideloadly, AltStore or Plumesign.
 3. With a free Apple account, the install **expires after 7 days** and has to be re-signed.
+
+## Usage
+
+- Open the app: the main card switches between **green (off-peak)** and **red (peak)** and the countdown shows how long until the next change.
+- Tap the **bell** in the header to configure notifications and the **gear** to open Settings.
+- In **Settings** choose the model, edit the prices (Input, Output and Cache hit) if you get better rates and check the version. Official prices are used by default; clearing a field restores the official one.
+- In **Notifications** enable “Notify me about rate changes”, sound, the start/end-of-hours alert and the lead time (5, 10, 15 or 30 minutes). Grant notification permission the first time.
+
+## Privacy and security
+
+- **Everything stays on the iPhone**: prices and settings are stored on the device; the app has no server of its own and sends no data to third parties.
+- **No accounts**: there is no sign-up or sign-in.
+- **Local notifications**: notifications are scheduled on the iPhone itself; they depend on the app being installed with permission granted, and after reinstalling or when the signature expires you have to grant permission again.
+- **Indicative prices**: based on the rates published by DeepSeek and editable in Settings.
+- DeepSeek and its marks belong to their respective owners.
+
+## Development
+
+### Build from source
 
 To build it yourself you need [SwiftWin Studio](https://github.com/Dadon-11/SwiftWin-Studio) on Windows and an iPhone connected over USB (iOS 17 or later):
 
@@ -69,7 +105,7 @@ swiftwin build --ipa
 
 The bundle id is `com.waper.deepseektarifa` and the current version is `0.2.2` (build `1`).
 
-## Project layout
+### Project layout
 
 ```text
 DeepSeekTarifa/
@@ -93,6 +129,13 @@ DeepSeekTarifa/
 ## Notes
 
 - The app is iPhone-only (SwiftUI, iOS 17+); there is no iPad, Mac, watchOS or visionOS version.
-- Notifications depend on the app being installed and notification permission being granted; after reinstalling or when the signature expires you have to grant permission again.
-- Prices are indicative and based on the rates published by DeepSeek; they can be edited in Settings.
-- DeepSeek and its marks belong to their respective owners.
+
+### Widget: pending
+
+The **home screen widget is still pending**. SwiftWin Studio 0.1.2 only builds a single iPhone app and does not support app extensions (widgets), so it could not be included yet.
+
+The pricing logic is deliberately isolated in `Sources/DeepSeekSchedule.swift`, **without importing SwiftUI**, so it can be reused as-is by the widget extension once support is available (for example via `xtool` inside WSL).
+
+## License
+
+DeepPeak is distributed under the **MIT License** — see [LICENSE](LICENSE).
