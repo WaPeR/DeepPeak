@@ -25,7 +25,7 @@
   <img src="docs/avisos.png" width="27%" alt="Avisos de DeepPeak: cuándo y con cuánta antelación avisar">
 </p>
 
-<p align="center"><em>Pantalla principal, Ajustes y Avisos de DeepPeak en un iPhone 13 Pro.</em></p>
+<p align="center"><em>Pantalla principal, Ajustes y Avisos de DeepPeak en un iPhone 13 Pro. En Ajustes se ve una tarifa personalizada a la mitad de la oficial.</em></p>
 
 ## Qué es
 

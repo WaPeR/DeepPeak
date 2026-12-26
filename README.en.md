@@ -25,7 +25,7 @@
   <img src="docs/avisos.png" width="27%" alt="DeepPeak notifications: when and how far in advance to warn you">
 </p>
 
-<p align="center"><em>DeepPeak main screen, Settings and Notifications on an iPhone 13 Pro.</em></p>
+<p align="center"><em>DeepPeak main screen, Settings and Notifications on an iPhone 13 Pro. Settings shows a custom rate at half the official price.</em></p>
 
 ## What it is
 
