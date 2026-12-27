@@ -7,10 +7,10 @@
 <p align="center"><strong>Tarifa pico / valle de DeepSeek en tu iPhone, en tu hora local.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/WaPeR/DeepPeak/releases/latest"><img src="https://img.shields.io/github/v/release/WaPeR/DeepPeak?style=flat-square&amp;color=7b5cff&amp;label=release" alt="Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ee6a8?style=flat-square" alt="Licencia: MIT"></a>
-  <a href="#requisitos"><img src="https://img.shields.io/badge/platform-iOS%2017%2B-0078d4?style=flat-square&amp;logo=apple&amp;logoColor=white" alt="Plataforma: iOS 17+"></a>
-  <a href="#desarrollo"><img src="https://img.shields.io/badge/built%20with-SwiftUI-F05138?style=flat-square&amp;logo=swift&amp;logoColor=white" alt="Hecho con SwiftUI"></a>
+  <a href="https://github.com/WaPeR/DeepPeak/releases/latest"><img src="docs/badges/release.svg" alt="Release"></a>
+  <a href="LICENSE"><img src="docs/badges/license.svg" alt="Licencia: MIT"></a>
+  <a href="#requisitos"><img src="docs/badges/platform.svg" alt="Plataforma: iOS 17+"></a>
+  <a href="#desarrollo"><img src="docs/badges/built-with.svg" alt="Hecho con SwiftUI"></a>
 </p>
 
 <p align="center"><strong>Español</strong> · <a href="README.en.md">English</a></p>
