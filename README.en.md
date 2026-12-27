@@ -7,10 +7,10 @@
 <p align="center"><strong>DeepSeek's peak / off-peak pricing on your iPhone, in your local time.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/WaPeR/DeepPeak/releases/latest"><img src="https://img.shields.io/github/v/release/WaPeR/DeepPeak?color=7b5cff&amp;label=release" alt="Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ee6a8" alt="License: MIT"></a>
-  <a href="#requirements"><img src="https://img.shields.io/badge/platform-iOS%2017%2B-0078d4?logo=apple&amp;logoColor=white" alt="Platform: iOS 17+"></a>
-  <a href="#development"><img src="https://img.shields.io/badge/built%20with-SwiftUI-F05138?logo=swift&amp;logoColor=white" alt="Built with SwiftUI"></a>
+  <a href="https://github.com/WaPeR/DeepPeak/releases/latest"><img src="https://img.shields.io/github/v/release/WaPeR/DeepPeak?style=flat-square&amp;color=7b5cff&amp;label=release" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ee6a8?style=flat-square" alt="License: MIT"></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/platform-iOS%2017%2B-0078d4?style=flat-square&amp;logo=apple&amp;logoColor=white" alt="Platform: iOS 17+"></a>
+  <a href="#development"><img src="https://img.shields.io/badge/built%20with-SwiftUI-F05138?style=flat-square&amp;logo=swift&amp;logoColor=white" alt="Built with SwiftUI"></a>
 </p>
 
 <p align="center"><a href="README.md">Español</a> · <strong>English</strong></p>
