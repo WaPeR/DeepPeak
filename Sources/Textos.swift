@@ -47,8 +47,10 @@ enum Textos {
     static var entradaTitulo: String { t("Entrada", "Input") }
     static var salidaTitulo: String { t("Salida", "Output") }
     static var cacheTitulo: String { t("Caché", "Cache hit") }
-    static var preciosPico: String { t("Precios por 1M tokens (pico)", "Prices per 1M tokens (peak)") }
-    static var precioOficial: String { t("Oficial", "Official") }
+    static var tarifaPie: String {
+        t("Precios en dólares por 1M tokens en horario pico. En horario valle se aplica la mitad.",
+          "Prices in US dollars per 1M tokens at peak. Off-peak is half.")
+    }
 
     // MARK: - Frases con tarifa
 
@@ -84,11 +86,33 @@ enum Textos {
 
     static var ajustes: String { t("Ajustes", "Settings") }
     static var avisos: String { t("Avisos", "Notifications") }
-    static var modelo: String { t("Modelo", "Model") }
-    static var modeloPie: String {
-        t("La pantalla principal muestra los precios de este modelo en dólares por millón de tokens, según la tarifa vigente (pico o valle).",
-          "The main screen shows this model's prices in US dollars per million tokens, using the current rate (peak or off-peak).")
+    static var activados: String { t("Activados", "On") }
+    static var desactivados: String { t("Desactivados", "Off") }
+
+    static var tarifas: String { t("Tarifas", "Rates") }
+    static var tarifa: String { t("Tarifa", "Rate") }
+    static var editarTarifa: String { t("Editar tarifa", "Edit rate") }
+    static var modeloPantallaPrincipal: String { t("Modelo en la pantalla principal", "Model on the main screen") }
+    static var nombre: String { t("Nombre", "Name") }
+    static var nombreModelo: String { t("Nombre del modelo", "Model name") }
+    static var modeloPersonalizado: String { t("Modelo personalizado", "Custom model") }
+    static var nuevoModelo: String { t("Nuevo modelo", "New model") }
+    static var anadirModelo: String { t("Añadir otro modelo", "Add another model") }
+    static var eliminarModelo: String { t("Eliminar modelo", "Delete model") }
+    static var restablecerTarifa: String { t("Restablecer tarifa oficial", "Reset to official rate") }
+    static var restablecerTarifaPregunta: String { t("¿Restablecer la tarifa oficial?", "Reset to the official rate?") }
+    static var restablecerTarifaDetalle: String {
+        t("Se sustituirán el nombre y los precios de este modelo por los de DeepSeek V4.1 Flash 1214.",
+          "This model's name and prices will be replaced with DeepSeek V4.1 Flash 1214.")
     }
+    static var eliminarModeloPregunta: String { t("¿Eliminar este modelo?", "Delete this model?") }
+    static var eliminarModeloDetalle: String {
+        t("Se quitará de la lista. Si era el activo, la pantalla principal pasará a otro modelo.",
+          "It will be removed from the list. If it was active, the main screen will switch to another model.")
+    }
+    static var restablecer: String { t("Restablecer", "Reset") }
+    static var eliminar: String { t("Eliminar", "Delete") }
+    static var cancelar: String { t("Cancelar", "Cancel") }
 
     static var notificarme: String { t("Avisarme de los cambios de tarifa", "Notify me about rate changes") }
     static var conSonido: String { t("Con sonido", "With sound") }
@@ -100,6 +124,42 @@ enum Textos {
     }
     static var permitirNotificaciones: String { t("Permitir notificaciones", "Allow notifications") }
     static var listo: String { t("Listo", "Done") }
+
+    // MARK: - Calculadora de gasto y aviso de primer uso
+
+    static var calculadoraGasto: String { t("Calculadora de gasto", "Cost calculator") }
+    static var tipCalcTitulo: String { t("Calculadora de gasto", "Cost calculator") }
+    static var tipCalcCuerpo: String {
+        t("Toca la caja de precios para calcular el gasto de una sesión.",
+          "Tap the price box to calculate the cost of a session.")
+    }
+    static var entendido: String { t("Entendido", "Got it") }
+    static var calcAccesibilidad: String { t("Abrir calculadora de gasto", "Open cost calculator") }
+    static var calcAccesibilidadPista: String {
+        t("Calcula el gasto de una sesión según los precios mostrados.",
+          "Calculates a session's cost using the displayed prices.")
+    }
+    static var tokensEntrada: String { t("Entrada (tokens)", "Input (tokens)") }
+    static var tokensSalida: String { t("Salida (tokens)", "Output (tokens)") }
+    static var tokensCache: String { t("Caché (tokens)", "Cache hit (tokens)") }
+    static var gastoTotal: String { t("Gasto total", "Total cost") }
+    static var desglose: String { t("Desglose", "Breakdown") }
+    static var limpiar: String { t("Limpiar", "Clear") }
+    static var calcPie: String {
+        t("Escribe los tokens de la sesión. Se aplican los precios del modelo activo y la tarifa elegida; el gasto se actualiza al instante.",
+          "Enter the session tokens. The active model's prices for the selected rate are applied; the cost updates instantly.")
+    }
+    static var calcTarifasMillon: String {
+        t("Tarifas en dólares por 1M tokens", "Rates in US dollars per 1M tokens")
+    }
+    static func calcComparacion(actual: Tarifa, alternativo: String) -> String {
+        switch actual {
+        case .pico:
+            t("En horario valle costaría \(alternativo)", "At off-peak it would cost \(alternativo)")
+        case .valle:
+            t("En horario pico costaría \(alternativo)", "At peak it would cost \(alternativo)")
+        }
+    }
 
     static var acercaDe: String { t("Acerca de", "About") }
     static var version: String { t("Versión", "Version") }

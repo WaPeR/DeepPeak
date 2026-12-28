@@ -18,8 +18,10 @@ extension Tarifa {
 struct ContentView: View {
     @EnvironmentObject private var ajustes: Ajustes
     @EnvironmentObject private var notificaciones: NotificationScheduler
-    @State private var mostrarAvisos = false
     @State private var mostrarAjustes = false
+    @State private var calculadora: EntradaCalculadora?
+    @AppStorage("pistaCalculadoraVista") private var pistaCalculadoraVista = false
+    @State private var mostrarPista = false
 
     var body: some View {
         VStack(spacing: 8) {
@@ -39,18 +41,28 @@ struct ContentView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color(.systemGroupedBackground))
-        .sheet(isPresented: $mostrarAvisos) {
-            AjustesAvisos()
-                .environmentObject(ajustes)
-                .environmentObject(notificaciones)
-        }
         .sheet(isPresented: $mostrarAjustes) {
             AjustesGenerales()
                 .environmentObject(ajustes)
+                .environmentObject(notificaciones)
+        }
+        .sheet(item: $calculadora) { entrada in
+            CalculadoraGasto(entrada: entrada)
         }
         .task {
             await notificaciones.refrescarPermiso()
             await notificaciones.reprogramar(ajustes: ajustes)
+        }
+        .task {
+            guard !pistaCalculadoraVista else { return }
+            try? await Task.sleep(for: .milliseconds(700))
+            guard !Task.isCancelled, !pistaCalculadoraVista, calculadora == nil, !mostrarAjustes else { return }
+            mostrarPista = true
+        }
+        .onChange(of: mostrarPista) { _, mostrando in
+            if !mostrando {
+                pistaCalculadoraVista = true
+            }
         }
         .onChange(of: ajustes.avisosActivos) { _, activo in
             Task {
@@ -72,12 +84,9 @@ struct ContentView: View {
                 .font(.system(size: 32, weight: .bold, design: .rounded))
             Spacer(minLength: 8)
 
-            HStack(spacing: 0) {
-                botonCabecera("bell.badge", Textos.avisos) { mostrarAvisos = true }
-                botonCabecera("gearshape", Textos.ajustes) { mostrarAjustes = true }
-            }
-            .background(Capsule().fill(Color(.secondarySystemFill)))
-            .overlay(Capsule().strokeBorder(.white.opacity(0.10), lineWidth: 0.8))
+            botonCabecera("gearshape", Textos.ajustes) { mostrarAjustes = true }
+                .background(Capsule().fill(Color(.secondarySystemFill)))
+                .overlay(Capsule().strokeBorder(.white.opacity(0.10), lineWidth: 0.8))
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
@@ -102,8 +111,10 @@ struct ContentView: View {
                 tarifa: tarifa,
                 ahora: ahora,
                 siguiente: siguiente,
-                modelo: ajustes.modelo,
-                precios: ajustes.precios(para: ajustes.modelo, tarifa: tarifa)
+                modelo: ajustes.modeloActivo,
+                precios: ajustes.precios(para: tarifa),
+                mostrarPista: $mostrarPista,
+                alAbrirCalculadora: abrirCalculadora
             )
             TarjetaHorarioHoy(ahora: ahora)
             TarjetaProximosCambios(ahora: ahora)
@@ -115,6 +126,13 @@ struct ContentView: View {
     private func reprogramar() {
         Task { await notificaciones.reprogramar(ajustes: ajustes) }
     }
+
+    private func abrirCalculadora() {
+        calculadora = EntradaCalculadora(
+            modelo: ajustes.modeloActivo,
+            tarifaInicial: DeepSeekSchedule.tarifa(en: Date())
+        )
+    }
 }
 
 // MARK: - Tarjeta principal
@@ -123,8 +141,10 @@ struct TarjetaEstado: View {
     let tarifa: Tarifa
     let ahora: Date
     let siguiente: Transicion?
-    let modelo: ModeloDeepSeek
+    let modelo: ModeloTarifa
     let precios: PreciosDeepSeek
+    @Binding var mostrarPista: Bool
+    let alAbrirCalculadora: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -167,7 +187,12 @@ struct TarjetaEstado: View {
                 .foregroundStyle(.white.opacity(0.92))
             }
 
-            PrecioActual(modelo: modelo, precios: precios)
+            PrecioActual(
+                modelo: modelo,
+                precios: precios,
+                mostrarPista: $mostrarPista,
+                alTocar: alAbrirCalculadora
+            )
 
             if let siguiente {
                 HStack(spacing: 10) {
@@ -211,11 +236,27 @@ struct TarjetaEstado: View {
 }
 
 /// Precios del modelo elegido para la tarifa vigente (pico o valle).
+/// Al tocarlos se abre la calculadora de gasto.
 struct PrecioActual: View {
-    let modelo: ModeloDeepSeek
+    let modelo: ModeloTarifa
     let precios: PreciosDeepSeek
+    @Binding var mostrarPista: Bool
+    let alTocar: () -> Void
 
     var body: some View {
+        Button(action: alTocar) {
+            contenido
+        }
+        .buttonStyle(PrecioBotonStyle())
+        .accessibilityLabel(Textos.calcAccesibilidad)
+        .accessibilityHint(Textos.calcAccesibilidadPista)
+        .popover(isPresented: $mostrarPista, attachmentAnchor: .rect(.bounds), arrowEdge: .top) {
+            PistaCalculadora { mostrarPista = false }
+                .presentationCompactAdaptation(.popover)
+        }
+    }
+
+    private var contenido: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 0) {
                 PrecioColumna(titulo: Textos.entrada, valor: Textos.precio(precios.entrada))
@@ -225,19 +266,30 @@ struct PrecioActual: View {
                 PrecioColumna(titulo: Textos.cache, valor: Textos.precio(precios.cache))
             }
 
-            Text("\(modelo.nombre) · \(Textos.porMillon)")
+            Text("\(modelo.nombreVisible) · \(Textos.porMillon)")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.white.opacity(0.72))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.horizontal, 16)
+                .overlay(alignment: .trailing) {
+                    Image(systemName: "plus.forwardslash.minus")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
         }
         .padding(.vertical, 9)
         .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(.white.opacity(0.12))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(.white.opacity(0.10), lineWidth: 0.8)
         )
     }
 
@@ -245,6 +297,15 @@ struct PrecioActual: View {
         Rectangle()
             .fill(.white.opacity(0.22))
             .frame(width: 1, height: 26)
+    }
+}
+
+private struct PrecioBotonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .opacity(configuration.isPressed ? 0.9 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 

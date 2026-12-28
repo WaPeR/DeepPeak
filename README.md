@@ -18,18 +18,20 @@
 ## Capturas
 
 <p align="center">
-  <img src="docs/screenshot.png" width="27%" alt="Pantalla principal de DeepPeak en horario valle">
-  &nbsp;
-  <img src="docs/ajustes.png" width="27%" alt="Ajustes de DeepPeak: modelo y precios editables">
-  &nbsp;
-  <img src="docs/avisos.png" width="27%" alt="Avisos de DeepPeak: cuándo y con cuánta antelación avisar">
+  <img src="docs/screenshot.png" width="32%" alt="Pantalla principal de DeepPeak en horario valle con la caja de precios y su icono de calculadora">
+  &nbsp; &nbsp;
+  <img src="docs/calculadora.png" width="32%" alt="Calculadora de gasto de DeepPeak: tokens de entrada, salida y caché, gasto total, comparativa y desglose">
+  <br>
+  <img src="docs/ajustes.png" width="32%" alt="Ajustes de DeepPeak: avisos, modelo activo con nombre y precios editables y opciones de modelos">
+  &nbsp; &nbsp;
+  <img src="docs/avisos.png" width="32%" alt="Avisos de DeepPeak dentro de Ajustes: cuándo y con cuánta antelación avisar">
 </p>
 
-<p align="center"><em>Pantalla principal, Ajustes y Avisos de DeepPeak en un iPhone 13 Pro. En Ajustes se ve una tarifa personalizada a la mitad de la oficial.</em></p>
+<p align="center"><em>Pantalla principal, calculadora de gasto, Ajustes y Avisos de DeepPeak en un iPhone 13 Pro. Las capturas usan una tarifa personalizada a la mitad de la oficial.</em></p>
 
 ## Qué es
 
-DeepPeak es un indicador para iOS de la tarifa **pico / valle** de DeepSeek en la **hora local de tu sistema**: de un vistazo sabes si ahora mismo DeepSeek cobra precio completo (rojo, pico) o el 50 % menos (verde, valle), cuánto cuestan los tokens del modelo que elijas, cuánto falta para el próximo cambio y puedes recibir avisos antes de que ocurra.
+DeepPeak es un indicador para iOS de la tarifa **pico / valle** de DeepSeek en la **hora local de tu sistema**: de un vistazo sabes si ahora mismo DeepSeek cobra precio completo (rojo, pico) o el 50 % menos (verde, valle), cuánto cuestan los tokens del modelo que elijas, cuánto falta para el próximo cambio y puedes recibir avisos antes de que ocurra. Además, incluye una **calculadora de gasto** para estimar el coste de una sesión con los precios del modelo activo.
 
 > Proyecto personal y no oficial. No está afiliado ni respaldado por DeepSeek. Desarrollado por **WaPeR** en Windows con [SwiftWin Studio](https://github.com/Dadon-11/SwiftWin-Studio), sin Mac.
 
@@ -37,22 +39,29 @@ DeepPeak es un indicador para iOS de la tarifa **pico / valle** de DeepSeek en l
 
 - **Estado en tiempo real** (se actualiza cada segundo): tarjeta verde si DeepSeek está en horario **valle** (precio reducido) o roja si está en **pico** (precio completo), con cuenta atrás hasta el siguiente cambio.
 - **Hora local** en grande, siguiendo la **zona horaria del sistema** (ya no se fija la hora de España) y, justo debajo, la **hora en China** en pequeño.
-- **Precio actual** del modelo elegido bajo el estado: **Entrada**, **Salida** y **Caché** en dólares por 1M tokens. En pico se muestra el precio completo y en valle exactamente la mitad.
-- **Tres modelos** para elegir en Ajustes:
-  - **DeepSeek V4.1 Flash 1214** y **DeepSeek V4.1 Flash 1017**: `$0.30 / $1.20 / $0.006` por 1M tokens en pico.
-  - **DeepSeek V4 Pro 0813**: `$1.32 / $3.96 / $0.044` por 1M tokens en pico.
-  - La elección se guarda y es la que manda en la pantalla principal.
-- **Precios editables**: en Ajustes puedes cambiar Entrada, Salida y Caché de cada modelo por si consigues mejores precios. Por defecto vienen los oficiales; si vacías un campo, vuelve al oficial. En valle se aplica siempre la mitad, con hasta 4 decimales para mostrar importes como `$0.0015`.
+- **Precio actual** del modelo activo bajo el estado: **Entrada**, **Salida** y **Caché** en dólares por 1M tokens. En pico se muestra el precio completo y en valle exactamente la mitad. La caja de precios es pulsable y tiene un discreto icono de calculadora.
+- **Calculadora de gasto**:
+  - Al tocar la caja de precios se abre una hoja con tres casillas: **Entrada**, **Salida** y **Caché** (en tokens).
+  - Usa siempre el modelo activo y arranca con la tarifa vigente en ese momento (**Pico** o **Valle**); puedes cambiar la tarifa en la propia calculadora.
+  - Calcula al instante con aritmética decimal y muestra el **gasto total**, una **comparativa** con la otra tarifa y el **desglose** por concepto con el precio aplicado, con hasta 6 decimales.
+  - Los valores son efímeros: no se guardan al cerrar la hoja. Un **aviso contextual** sobre la caja de precios se muestra una sola vez la primera vez que se abre la app.
+- **Modelos y tarifas editables**:
+  - Por defecto hay un único modelo, **DeepSeek V4.1 Flash 1214**, con precios oficiales de ejemplo `$0.30 / $1.20 / $0.006` por 1M tokens en pico.
+  - En Ajustes puedes cambiar su **nombre** y sus precios de Entrada, Salida y Caché. En valle se aplica siempre la mitad, con hasta 4 decimales para mostrar importes como `$0.0015`.
+  - **Añadir otro modelo** crea un modelo nuevo con precios de ejemplo y lo deja seleccionado. Si hay más de uno, aparece el selector **«Modelo en la pantalla principal»** con marca de verificación.
+  - **Restablecer tarifa oficial** recupera el nombre y los precios oficiales del modelo activo. El primer modelo no se puede eliminar; el resto se pueden borrar deslizando o con **Eliminar modelo** (con confirmación).
+  - Al actualizar desde versiones anteriores se conserva el modelo seleccionado y sus precios personalizados.
+- **Ajustes reorganizados**: la cabecera principal solo muestra el botón de **Ajustes** (engranaje); los avisos están dentro de Ajustes, en la fila **Avisos**.
 - **Idioma según la región**: la interfaz y los avisos salen en **español** si la región del sistema es **España** y en **inglés** en cualquier otra región.
 - **Horario de hoy**: ventanas de pico del día y el resto como valle, en tu hora local. Si es valle todo el día, indica el motivo: «todo el día · Fin de semana» o «todo el día · Festivo en China».
 - **Próximos cambios**: lista de los siguientes pasos entre pico y valle con día y hora locales.
-- **Avisos** (notificaciones locales):
+- **Avisos** (notificaciones locales, dentro de Ajustes):
   - al empezar o terminar el horario pico (interruptor «Cuando empieza o termina el horario»);
   - con antelación configurable: **5, 10, 15 o 30 minutos antes**;
   - con sonido activado o desactivado;
   - se programan para los próximos 6 días.
 - **Pantalla principal sin scroll**: todo cabe de una vez; solo se activa desplazamiento si el tamaño de letra de accesibilidad es extremo.
-- **Cabecera propia**: título «DeepPeak» y, en la misma línea, una cápsula con los botones de **Avisos** (campana) y **Ajustes** (engranaje).
+- **Cabecera propia**: título «DeepPeak» y, a la derecha, una cápsula con el botón de **Ajustes** (engranaje).
 - **Icono y marca propios**: la ballena del logo oficial de DeepSeek en blanco sobre el verde valle de la interfaz, con un reloj de contorno simple marcando las **11:00** en el icono de la app y la misma ballena sin reloj en la tarjeta principal.
 
 ## Horario de DeepSeek
@@ -74,20 +83,22 @@ Comprobado en la página oficial de precios el **17/12/2026**:
 
 ## Instalación
 
-1. Descarga el IPA de la release: [`DeepPeak-0.2.2-unsigned.ipa`](https://github.com/WaPeR/DeepPeak/releases/latest).
+1. Descarga el IPA de la release: [`DeepPeak-0.5.0-unsigned.ipa`](https://github.com/WaPeR/DeepPeak/releases/latest).
 2. El IPA está **sin firmar**: fírmalo e instálalo con tu propia cuenta de Apple usando Sideloadly, AltStore o Plumesign.
 3. Con una cuenta gratuita de Apple, la instalación **caduca a los 7 días** y hay que volver a firmarla.
 
 ## Uso
 
 - Abre la app: la tarjeta principal cambia entre **verde (valle)** y **roja (pico)** y la cuenta atrás indica cuánto falta para el próximo cambio.
-- Pulsa la **campana** de la cabecera para configurar los avisos y el **engranaje** para abrir Ajustes.
-- En **Ajustes** elige el modelo, edita los precios (Entrada, Salida y Caché) si consigues mejores tarifas y consulta la versión. Los precios oficiales se usan por defecto; si vacías un campo, vuelve al oficial.
-- En **Avisos** activa «Avisarme de los cambios de tarifa», el sonido, el aviso al empezar o terminar el horario y la antelación (5, 10, 15 o 30 minutos). Concede el permiso de notificaciones la primera vez.
+- Toca la **caja de precios** para abrir la **calculadora de gasto**: escribe los tokens de Entrada, Salida y Caché y consulta el total, la comparativa y el desglose. Para ocultar el teclado, toca fuera de las casillas o desliza.
+- Pulsa el **engranaje** de la cabecera para abrir **Ajustes**.
+- En **Ajustes** edita el nombre y los precios del modelo activo, añade otros modelos, elige cuál se muestra en la pantalla principal y restablece o elimina modelos.
+- Entra en **Ajustes → Avisos** para activar «Avisarme de los cambios de tarifa», el sonido, el aviso al empezar o terminar el horario y la antelación (5, 10, 15 o 30 minutos). Concede el permiso de notificaciones la primera vez.
 
 ## Privacidad y seguridad
 
-- **Todo se queda en el iPhone**: los precios y ajustes se guardan en el dispositivo; la app no tiene servidor propio ni envía datos a terceros.
+- **Todo se queda en el iPhone**: los modelos, precios y ajustes se guardan en el dispositivo; la app no tiene servidor propio ni envía datos a terceros.
+- **Calculadora efímera**: los tokens que escribes solo se usan para calcular el gasto mientras la hoja está abierta; no se guardan ni se envían.
 - **Sin cuentas**: no hay registro ni inicio de sesión.
 - **Avisos locales**: las notificaciones se programan en el propio iPhone; dependen de que la app esté instalada y con permiso concedido, y al reinstalar o caducar la firma hay que volver a concederlo.
 - **Precios orientativos**: se basan en las tarifas publicadas por DeepSeek y pueden editarse en Ajustes.
@@ -103,7 +114,7 @@ Para compilarlo tú mismo hace falta [SwiftWin Studio](https://github.com/Dadon-
 swiftwin build --ipa
 ```
 
-El bundle id es `com.waper.deepseektarifa` y la versión actual es la `0.2.2` (build `1`).
+El bundle id es `com.waper.deepseektarifa` y la versión actual es la `0.5.0`.
 
 ### Estructura del proyecto
 
@@ -112,13 +123,14 @@ DeepSeekTarifa/
 ├── swiftwin.toml                 # Configuración de SwiftWin (nombre, bundle id, versión)
 ├── Sources/
 │   ├── DeepSeekTarifaApp.swift   # Punto de entrada de la app
-│   ├── ContentView.swift         # Pantalla principal, cabecera y tarjetas
+│   ├── ContentView.swift         # Pantalla principal, cabecera, tarjetas y caja de precios pulsable
+│   ├── CalculadoraGasto.swift    # Calculadora de gasto y aviso contextual de primer uso
 │   ├── DeepSeekSchedule.swift    # Lógica de horario pico/valle (sin SwiftUI) y formato local
-│   ├── ModeloDeepSeek.swift      # Modelos disponibles y tarifas oficiales
+│   ├── ModeloDeepSeek.swift      # Modelos, tarifas y precios oficiales de ejemplo
 │   ├── Textos.swift              # Textos en español / inglés según la región
-│   ├── Ajustes.swift             # Preferencias persistidas (modelo, precios, avisos)
-│   ├── AjustesGenerales.swift    # Hoja de Ajustes: modelo, precios editables y acerca de
-│   ├── AjustesAvisos.swift       # Hoja de configuración de avisos
+│   ├── Ajustes.swift             # Preferencias persistidas (modelos, precios, avisos) y migración
+│   ├── AjustesGenerales.swift    # Pantalla de Ajustes: avisos, modelos, precios y acerca de
+│   ├── AjustesAvisos.swift       # Pantalla de Avisos dentro de Ajustes
 │   └── Notificaciones.swift      # Programación de notificaciones locales
 ├── Assets.xcassets/
 │   ├── AppIcon.appiconset/       # Icono 1024×1024 (ballena + reloj 11:00)

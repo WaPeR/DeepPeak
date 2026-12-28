@@ -1,10 +1,10 @@
 import Foundation
 
 /// Precios de un modelo de DeepSeek, en dólares por millón de tokens.
-struct PreciosDeepSeek {
-    let entrada: Double
-    let salida: Double
-    let cache: Double
+struct PreciosDeepSeek: Codable, Equatable {
+    var entrada: Double
+    var salida: Double
+    var cache: Double
 
     var mitad: PreciosDeepSeek {
         PreciosDeepSeek(entrada: entrada / 2, salida: salida / 2, cache: cache / 2)
@@ -17,9 +17,17 @@ struct PreciosDeepSeek {
         case .cache: cache
         }
     }
+
+    mutating func set(_ valor: Double, en campo: CampoPrecio) {
+        switch campo {
+        case .entrada: entrada = valor
+        case .salida: salida = valor
+        case .cache: cache = valor
+        }
+    }
 }
 
-enum CampoPrecio: String, CaseIterable {
+enum CampoPrecio: String, CaseIterable, Codable {
     case entrada
     case salida
     case cache
@@ -33,30 +41,26 @@ enum CampoPrecio: String, CaseIterable {
     }
 }
 
-/// Modelos de DeepSeek disponibles para mostrar sus precios en la pantalla principal.
-/// Tarifas oficiales comprobadas el 17/12/2026.
-enum ModeloDeepSeek: String, CaseIterable, Identifiable {
-    case flash1214
-    case flash1017
-    case pro0813
+/// Modelo o tarifa personalizada: nombre editable y precios en horario pico.
+struct ModeloTarifa: Identifiable, Codable, Equatable {
+    var id: UUID
+    var nombre: String
+    var precios: PreciosDeepSeek
 
-    var id: String { rawValue }
-
-    var nombre: String {
-        switch self {
-        case .flash1214: "DeepSeek V4.1 Flash 1214"
-        case .flash1017: "DeepSeek V4.1 Flash 1017"
-        case .pro0813: "DeepSeek V4 Pro 0813"
-        }
+    init(id: UUID = UUID(), nombre: String, precios: PreciosDeepSeek) {
+        self.id = id
+        self.nombre = nombre
+        self.precios = precios
     }
 
-    /// Precios oficiales en horario pico (el valle es exactamente la mitad).
-    var preciosPico: PreciosDeepSeek {
-        switch self {
-        case .flash1214, .flash1017:
-            PreciosDeepSeek(entrada: 0.30, salida: 1.20, cache: 0.006)
-        case .pro0813:
-            PreciosDeepSeek(entrada: 1.32, salida: 3.96, cache: 0.044)
-        }
+    /// Nombre para mostrar en pantalla; si el campo está vacío, usa un nombre genérico.
+    var nombreVisible: String {
+        let limpio = nombre.trimmingCharacters(in: .whitespacesAndNewlines)
+        return limpio.isEmpty ? Textos.modeloPersonalizado : limpio
     }
+
+    /// Tarifa oficial de ejemplo: DeepSeek V4.1 Flash 1214 (comprobada el 17/12/2026).
+    static let nombreOficial = "DeepSeek V4.1 Flash 1214"
+    static let preciosOficiales = PreciosDeepSeek(entrada: 0.30, salida: 1.20, cache: 0.006)
+    static let oficial = ModeloTarifa(nombre: nombreOficial, precios: preciosOficiales)
 }

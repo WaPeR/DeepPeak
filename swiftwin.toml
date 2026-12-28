@@ -1,7 +1,7 @@
 [app]
 name = "DeepPeak"
 bundle_id = "com.waper.deepseektarifa"
-version = "0.2.2"
+version = "0.5.0"
 build = "1"
 deployment_target = "17.0"
 

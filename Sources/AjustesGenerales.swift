@@ -3,41 +3,131 @@ import SwiftUI
 struct AjustesGenerales: View {
     @EnvironmentObject private var ajustes: Ajustes
     @Environment(\.dismiss) private var dismiss
+    @State private var confirmarEliminar = false
+    @State private var confirmarRestablecer = false
 
     private var version: String {
-        let corta = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.2"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
-        return "\(corta) (\(build))"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.5.0"
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section(Textos.modelo) {
-                    Picker(Textos.modelo, selection: $ajustes.modelo) {
-                        ForEach(ModeloDeepSeek.allCases) { modelo in
-                            Text(modelo.nombre).tag(modelo)
+                Section {
+                    NavigationLink {
+                        AjustesAvisos()
+                    } label: {
+                        HStack {
+                            Label(Textos.avisos, systemImage: "bell.badge")
+                            Spacer()
+                            Text(ajustes.avisosActivos ? Textos.activados : Textos.desactivados)
+                                .foregroundStyle(.secondary)
                         }
                     }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
                 }
 
-                Section(Textos.preciosPico) {
+                if ajustes.tarifas.count > 1 {
+                    Section(Textos.modeloPantallaPrincipal) {
+                        ForEach(ajustes.tarifas) { modelo in
+                            Button {
+                                ajustes.seleccionar(modelo.id)
+                            } label: {
+                                HStack {
+                                    Text(modelo.nombreVisible)
+                                    Spacer()
+                                    if modelo.id == ajustes.modeloActivoID {
+                                        Image(systemName: "checkmark")
+                                            .font(.body.weight(.semibold))
+                                            .foregroundStyle(Color.accentColor)
+                                    }
+                                }
+                                .foregroundStyle(.primary)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button(role: .destructive) {
+                                    ajustes.eliminarModelo(modelo.id)
+                                } label: {
+                                    Label(Textos.eliminar, systemImage: "trash")
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Section {
+                    HStack {
+                        Text(Textos.nombre)
+                        TextField(
+                            Textos.nombreModelo,
+                            text: Binding(
+                                get: { ajustes.modeloActivo.nombre },
+                                set: { ajustes.renombrarActivo($0) }
+                            )
+                        )
+                        .multilineTextAlignment(.trailing)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.words)
+                    }
+
                     ForEach(CampoPrecio.allCases, id: \.self) { campo in
                         FilaPrecio(
                             titulo: titulo(campo),
-                            oficial: ajustes.modelo.preciosPico.valor(campo),
-                            valor: ajustes.precioPico(ajustes.modelo, campo: campo),
-                            alCambiar: { nuevo in
-                                if let nuevo {
-                                    ajustes.setPrecioPico(nuevo, modelo: ajustes.modelo, campo: campo)
-                                } else {
-                                    ajustes.restablecerPrecio(ajustes.modelo, campo: campo)
-                                }
-                            }
+                            valor: ajustes.modeloActivo.precios.valor(campo),
+                            alCambiar: { ajustes.setPrecioActivo($0, campo: campo) }
                         )
-                        .id("\(ajustes.modelo.rawValue)-\(campo.rawValue)")
+                        .id("\(ajustes.modeloActivoID.uuidString)-\(campo.rawValue)")
+                    }
+                } header: {
+                    Text(ajustes.tarifas.count > 1 ? Textos.editarTarifa : Textos.tarifa)
+                } footer: {
+                    Text(Textos.tarifaPie)
+                }
+
+                Section {
+                    Button {
+                        ajustes.agregarModelo()
+                    } label: {
+                        Label(Textos.anadirModelo, systemImage: "plus.circle.fill")
+                    }
+
+                    Button {
+                        confirmarRestablecer = true
+                    } label: {
+                        Label(Textos.restablecerTarifa, systemImage: "arrow.counterclockwise")
+                    }
+                    .confirmationDialog(
+                        Textos.restablecerTarifaPregunta,
+                        isPresented: $confirmarRestablecer,
+                        titleVisibility: .visible
+                    ) {
+                        Button(Textos.restablecer, role: .destructive) {
+                            ajustes.restablecerActivo()
+                        }
+                        Button(Textos.cancelar, role: .cancel) {}
+                    } message: {
+                        Text(Textos.restablecerTarifaDetalle)
+                    }
+
+                    if ajustes.tarifas.count > 1 {
+                        Button(role: .destructive) {
+                            confirmarEliminar = true
+                        } label: {
+                            Label(Textos.eliminarModelo, systemImage: "trash")
+                        }
+                        .confirmationDialog(
+                            Textos.eliminarModeloPregunta,
+                            isPresented: $confirmarEliminar,
+                            titleVisibility: .visible
+                        ) {
+                            Button(Textos.eliminar, role: .destructive) {
+                                ajustes.eliminarModelo(ajustes.modeloActivoID)
+                            }
+                            Button(Textos.cancelar, role: .cancel) {}
+                        } message: {
+                            Text(Textos.eliminarModeloDetalle)
+                        }
                     }
                 }
 
@@ -68,12 +158,11 @@ struct AjustesGenerales: View {
     }
 }
 
-/// Campo editable para un precio del modelo. Vacío restablece el precio oficial.
+/// Campo editable para un precio del modelo.
 private struct FilaPrecio: View {
     let titulo: String
-    let oficial: Double
     let valor: Double
-    let alCambiar: (Double?) -> Void
+    let alCambiar: (Double) -> Void
 
     @State private var texto = ""
     @FocusState private var enfocado: Bool
@@ -85,24 +174,28 @@ private struct FilaPrecio: View {
             HStack(spacing: 3) {
                 Text("$")
                     .foregroundStyle(.secondary)
-                TextField(Textos.numero(oficial), text: $texto)
+                TextField("0.0000", text: $texto)
                     .keyboardType(.decimalPad)
                     .monospacedDigit()
+                    .multilineTextAlignment(.trailing)
                     .fixedSize(horizontal: true, vertical: false)
                     .focused($enfocado)
                     .onChange(of: texto) { _, nuevo in
                         let limpio = nuevo
                             .replacingOccurrences(of: ",", with: ".")
                             .trimmingCharacters(in: .whitespaces)
-                        if limpio.isEmpty {
-                            alCambiar(nil)
-                        } else if let numero = Double(limpio), numero.isFinite, numero >= 0 {
+                        if let numero = Double(limpio), numero.isFinite, numero >= 0 {
                             alCambiar(numero)
                         }
                     }
                     .onChange(of: valor) { _, nuevo in
                         if !enfocado {
                             texto = Textos.numero(nuevo)
+                        }
+                    }
+                    .onChange(of: enfocado) { _, activo in
+                        if !activo {
+                            texto = Textos.numero(valor)
                         }
                     }
             }
