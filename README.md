@@ -145,12 +145,6 @@ DeepSeekTarifa/
 
 - La app es solo para iPhone (SwiftUI, iOS 17+); no hay versión para iPad, Mac, reloj ni visionOS.
 
-### Widget: pendiente
-
-El **widget de pantalla de inicio está pendiente de crear**. SwiftWin Studio 0.1.2 solo compila una app de iPhone única y no soporta extensiones de app (widgets), así que todavía no se ha podido incluir.
-
-La lógica de tarifas está aislada a propósito en `Sources/DeepSeekSchedule.swift`, **sin importar SwiftUI**, para poder reutilizarla tal cual en la extensión del widget en cuanto se añada soporte (por ejemplo con `xtool` dentro de WSL).
-
 ## Licencia
 
 MIT © 2026 Jose Angel (WaPeR). Consulta [LICENSE](LICENSE).
