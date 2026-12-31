@@ -61,6 +61,7 @@ DeepPeak is an iOS indicator for DeepSeek's **peak / off-peak** pricing in your 
   - sound on or off;
   - scheduled for the next 6 days.
 - **No scrolling on the main screen**: everything fits at once; scrolling only kicks in for extreme accessibility text sizes.
+- **Home Screen widgets** (small 2×2 and medium 4×2): show peak/off-peak status with the same colours as the app, with no prices. The medium one adds the next change with the countdown built into the notice. They refresh on every rate change and open the app when tapped.
 - **Custom header**: the “DeepPeak” title and, on the right, a capsule with the **Settings** (gear) button.
 - **Custom icon and branding**: DeepSeek's official whale logo in white over the off-peak green of the UI, with a simple outline clock showing **11:00** on the app icon and the same whale without the clock on the main card.
 
@@ -83,7 +84,7 @@ Checked on the official pricing page on **2026-12-17**:
 
 ## Installation
 
-1. Download the IPA from the release: [`DeepPeak-0.5.0-unsigned.ipa`](https://github.com/WaPeR/DeepPeak/releases/latest).
+1. Download the IPA from the release: [`DeepPeak-0.6.0-unsigned.ipa`](https://github.com/WaPeR/DeepPeak/releases/latest).
 2. The IPA is **unsigned**: sign and install it with your own Apple account using Sideloadly, AltStore or Plumesign.
 3. With a free Apple account, the install **expires after 7 days** and has to be re-signed.
 
@@ -114,7 +115,9 @@ To build it yourself you need [SwiftWin Studio](https://github.com/Dadon-11/Swif
 swiftwin build --ipa
 ```
 
-The bundle id is `com.waper.deepseektarifa` and the current version is `0.5.0`.
+The bundle id is `com.waper.deepseektarifa` and the current version is `0.6.0`.
+
+The app alone can be built on Windows with SwiftWin, but the widget extension needs Xcode and XcodeGen. The GitHub Actions workflow (`.github/workflows/widget.yml`) generates the project and publishes the unsigned IPA with app + widget.
 
 ### Project layout
 

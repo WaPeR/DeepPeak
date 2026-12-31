@@ -1,10 +1,10 @@
-name: Widget unsigned IPA
+name: DeepPeak unsigned IPA
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - widget
+      - main
     paths:
       - "Widget/**"
       - "WidgetSupport/**"
@@ -17,12 +17,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: widget-${{ github.ref }}
+  group: ipa-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    # Runner Intel de macOS 26: el que funcionó el 29/12; los demás también salen en cola.
+    # Runner Intel de macOS 26.
     runs-on: macos-26-intel
     timeout-minutes: 25
     steps:
@@ -68,15 +68,15 @@ jobs:
           rm -rf build/ipa
           mkdir -p build/ipa/Payload
           cp -R "$APP" build/ipa/Payload/
-          (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/DeepPeak-widget-unsigned.ipa" Payload)
-          ls -lh DeepPeak-widget-unsigned.ipa
-          unzip -l DeepPeak-widget-unsigned.ipa | sed -n '1,60p'
+          (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/DeepPeak-unsigned.ipa" Payload)
+          ls -lh DeepPeak-unsigned.ipa
+          unzip -l DeepPeak-unsigned.ipa | sed -n '1,60p'
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: DeepPeak-widget-unsigned-ipa
-          path: DeepPeak-widget-unsigned.ipa
+          name: DeepPeak-unsigned-ipa
+          path: DeepPeak-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
 

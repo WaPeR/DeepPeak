@@ -61,6 +61,7 @@ DeepPeak es un indicador para iOS de la tarifa **pico / valle** de DeepSeek en l
   - con sonido activado o desactivado;
   - se programan para los próximos 6 días.
 - **Pantalla principal sin scroll**: todo cabe de una vez; solo se activa desplazamiento si el tamaño de letra de accesibilidad es extremo.
+- **Widgets de pantalla de inicio** (pequeño 2×2 y mediano 4×2): muestran el estado pico/valle con los mismos colores que la app, sin precios. El mediano añade el próximo cambio con la cuenta atrás integrada en el aviso. Se actualizan en cada cambio de tarifa y al tocarlos abren la app.
 - **Cabecera propia**: título «DeepPeak» y, a la derecha, una cápsula con el botón de **Ajustes** (engranaje).
 - **Icono y marca propios**: la ballena del logo oficial de DeepSeek en blanco sobre el verde valle de la interfaz, con un reloj de contorno simple marcando las **11:00** en el icono de la app y la misma ballena sin reloj en la tarjeta principal.
 
@@ -83,7 +84,7 @@ Comprobado en la página oficial de precios el **17/12/2026**:
 
 ## Instalación
 
-1. Descarga el IPA de la release: [`DeepPeak-0.5.0-unsigned.ipa`](https://github.com/WaPeR/DeepPeak/releases/latest).
+1. Descarga el IPA de la release: [`DeepPeak-0.6.0-unsigned.ipa`](https://github.com/WaPeR/DeepPeak/releases/latest).
 2. El IPA está **sin firmar**: fírmalo e instálalo con tu propia cuenta de Apple usando Sideloadly, AltStore o Plumesign.
 3. Con una cuenta gratuita de Apple, la instalación **caduca a los 7 días** y hay que volver a firmarla.
 
@@ -114,7 +115,9 @@ Para compilarlo tú mismo hace falta [SwiftWin Studio](https://github.com/Dadon-
 swiftwin build --ipa
 ```
 
-El bundle id es `com.waper.deepseektarifa` y la versión actual es la `0.5.0`.
+El bundle id es `com.waper.deepseektarifa` y la versión actual es la `0.6.0`.
+
+La app sola se puede compilar en Windows con SwiftWin, pero la extensión del widget necesita Xcode y XcodeGen. El workflow de GitHub Actions (`.github/workflows/widget.yml`) genera el proyecto y publica el IPA sin firmar con app + widget.
 
 ### Estructura del proyecto
 
