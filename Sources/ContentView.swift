@@ -153,9 +153,9 @@ struct TarjetaEstado: View {
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(Textos.horaLocal)
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.system(size: 11, weight: .bold))
                         .tracking(1.1)
-                        .foregroundStyle(.white.opacity(0.75))
+                        .foregroundStyle(.white.opacity(0.78))
                     Text(DeepSeekSchedule.horaLocal(ahora))
                         .font(.system(size: 34, weight: .semibold, design: .rounded))
                         .monospacedDigit()
@@ -200,9 +200,9 @@ struct TarjetaEstado: View {
                         .font(.system(size: 16, weight: .semibold))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(Textos.cambio(DeepSeekSchedule.horaLocal(siguiente.fecha), siguiente.tarifa))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.system(size: 16, weight: .semibold))
                         Text(DeepSeekSchedule.cuentaAtras(hasta: siguiente.fecha, desde: ahora))
-                            .font(.caption)
+                            .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(.white.opacity(0.85))
                     }
                     Spacer(minLength: 0)
@@ -267,10 +267,10 @@ struct PrecioActual: View {
             }
 
             Text("\(modelo.nombreVisible) · \(Textos.porMillon)")
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(.white.opacity(0.72))
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.white.opacity(0.78))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.75)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.horizontal, 16)
                 .overlay(alignment: .trailing) {
@@ -314,11 +314,11 @@ struct PrecioColumna: View {
     let valor: String
 
     var body: some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 4) {
             Text(titulo)
-                .font(.system(size: 9, weight: .bold))
-                .tracking(0.6)
-                .foregroundStyle(.white.opacity(0.7))
+                .font(.system(size: 11, weight: .bold))
+                .tracking(0.4)
+                .foregroundStyle(.white.opacity(0.78))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
             Text(valor)
