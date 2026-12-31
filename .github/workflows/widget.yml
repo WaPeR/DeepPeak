@@ -1,0 +1,90 @@
+name: Widget unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - widget
+    paths:
+      - "Widget/**"
+      - "WidgetSupport/**"
+      - "project.yml"
+      - ".github/workflows/widget.yml"
+      - "Sources/**"
+      - "Assets.xcassets/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: widget-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Runner Intel de macOS 26: el que funcionó el 29/12; los demás también salen en cola.
+    runs-on: macos-26-intel
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen-dl"
+          mkdir -p "$RUNNER_TEMP/xcodegen"
+          bash "$RUNNER_TEMP/xcodegen-dl/xcodegen/install.sh" "$RUNNER_TEMP/xcodegen"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" --version
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned app with widget extension
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild \
+            -project DeepPeak.xcodeproj \
+            -scheme DeepPeak \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build/xcodebuild.log
+
+      - name: Package unsigned IPA
+        run: |
+          APP="build/DerivedData/Build/Products/Release-iphoneos/DeepPeak.app"
+          test -d "$APP"
+          test -d "$APP/PlugIns/DeepPeakWidgetExtension.appex"
+          rm -rf build/ipa
+          mkdir -p build/ipa/Payload
+          cp -R "$APP" build/ipa/Payload/
+          (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/DeepPeak-widget-unsigned.ipa" Payload)
+          ls -lh DeepPeak-widget-unsigned.ipa
+          unzip -l DeepPeak-widget-unsigned.ipa | sed -n '1,60p'
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeepPeak-widget-unsigned-ipa
+          path: DeepPeak-widget-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: build/xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 7
