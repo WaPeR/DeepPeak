@@ -26,6 +26,8 @@ enum MotivoValleTodoElDia {
 
 struct HorarioDelDia {
     let ventanasPico: [String]
+    /// Ventanas de pico del día local como intervalos reales, para dibujar la línea horaria.
+    let intervalosPico: [DateInterval]
     /// true si el día local no tiene ninguna ventana de pico (fin de semana o festivo).
     let todoElDiaValle: Bool
     /// Por qué es valle todo el día; nil si hay ventanas de pico o si es un caso raro de zona horaria.
@@ -118,6 +120,25 @@ struct DeepSeekSchedule {
         return nil
     }
 
+    /// El cambio de tarifa más reciente en o antes de `de`; marca el inicio del periodo actual.
+    static func anteriorTransicion(antes de: Date) -> Transicion? {
+        let inicioDia = calendarioUTC.startOfDay(for: de)
+        // Los cambios solo pueden ocurrir a las 00:00, 01:00, 04:00, 06:00 o 10:00 UTC.
+        let horasCandidatas = [10, 6, 4, 1, 0]
+        for offset in 0...14 {
+            guard let dia = calendarioUTC.date(byAdding: .day, value: -offset, to: inicioDia) else { continue }
+            for hora in horasCandidatas {
+                guard let t = calendarioUTC.date(byAdding: .hour, value: hora, to: dia) else { continue }
+                guard t <= de else { continue }
+                let nueva = tarifa(en: t)
+                if nueva != tarifa(en: t.addingTimeInterval(-60)) {
+                    return Transicion(fecha: t, tarifa: nueva)
+                }
+            }
+        }
+        return nil
+    }
+
     /// Todas las transiciones dentro de los próximos `dias` días.
     static func transiciones(desde: Date, dias: Int) -> [Transicion] {
         var resultado: [Transicion] = []
@@ -135,7 +156,7 @@ struct DeepSeekSchedule {
         let cal = calendarioLocal
         let inicio = cal.startOfDay(for: ref)
         guard let fin = cal.date(byAdding: .day, value: 1, to: inicio) else {
-            return HorarioDelDia(ventanasPico: [], todoElDiaValle: true, motivo: nil)
+            return HorarioDelDia(ventanasPico: [], intervalosPico: [], todoElDiaValle: true, motivo: nil)
         }
 
         var intervalos: [(Date, Date)] = []
@@ -158,6 +179,7 @@ struct DeepSeekSchedule {
 
         intervalos.sort { $0.0 < $1.0 }
         let ventanas = intervalos.map { "\(horaLocal($0.0)) – \(horaLocal($0.1))" }
+        let intervalosPico = intervalos.map { DateInterval(start: $0.0, end: $0.1) }
         let todoElDiaValle = ventanas.isEmpty
 
         var motivo: MotivoValleTodoElDia?
@@ -171,7 +193,7 @@ struct DeepSeekSchedule {
             }
         }
 
-        return HorarioDelDia(ventanasPico: ventanas, todoElDiaValle: todoElDiaValle, motivo: motivo)
+        return HorarioDelDia(ventanasPico: ventanas, intervalosPico: intervalosPico, todoElDiaValle: todoElDiaValle, motivo: motivo)
     }
 
     // MARK: - Formato
@@ -189,6 +211,12 @@ struct DeepSeekSchedule {
         if let manana = cal.date(byAdding: .day, value: 1, to: ahora),
            cal.isDate(fecha, inSameDayAs: manana) { return Textos.manana }
         return formatoDia.string(from: fecha)
+    }
+
+    /// Hora local, con el día delante solo cuando no es hoy ("02:00", "Mañana 05:00").
+    static func horaConDia(_ fecha: Date, desde ahora: Date) -> String {
+        let dia = etiquetaDia(fecha, desde: ahora)
+        return dia == Textos.hoy ? horaLocal(fecha) : "\(dia) \(horaLocal(fecha))"
     }
 
     static func cuentaAtras(hasta: Date, desde: Date) -> String {

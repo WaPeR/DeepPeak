@@ -19,6 +19,7 @@ enum Textos {
     static var horaLocal: String { t("HORA LOCAL", "LOCAL TIME") }
     static var ahoraMismo: String { t("AHORA MISMO", "RIGHT NOW") }
     static var horarioHoy: String { t("Horario de hoy", "Today's schedule") }
+    static var progresoPeriodo: String { t("Progreso del periodo actual", "Current period progress") }
     static var pico: String { t("Pico", "Peak") }
     static var valle: String { t("Valle", "Off-peak") }
     static var todoElDia: String { t("todo el día", "all day") }
