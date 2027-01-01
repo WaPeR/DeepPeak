@@ -36,7 +36,9 @@ enum Textos {
         }
     }
     static var proximosCambios: String { t("Próximos cambios", "Upcoming changes") }
+    static var masCambios: String { t("Más cambios", "Later changes") }
     static var sinCambios: String { t("Sin cambios previstos.", "No upcoming changes.") }
+    static var sinMasCambios: String { t("No hay más cambios previstos.", "No further changes scheduled.") }
     static var hoy: String { t("Hoy", "Today") }
     static var manana: String { t("Mañana", "Tomorrow") }
 

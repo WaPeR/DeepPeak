@@ -116,7 +116,7 @@ struct ContentView: View {
         siguiente: Transicion?,
         anterior: Transicion?
     ) -> some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 12) {
             TarjetaEstado(
                 tarifa: tarifa,
                 ahora: ahora,
@@ -131,8 +131,8 @@ struct ContentView: View {
             TarjetaProximosCambios(ahora: ahora)
         }
         .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 28)
+        .padding(.top, 4)
+        .padding(.bottom, 20)
     }
 
     private func reprogramar() {
@@ -160,7 +160,7 @@ struct TarjetaEstado: View {
     let alAbrirCalculadora: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
                 LogoDeepSeek()
                 Spacer(minLength: 8)
@@ -242,7 +242,7 @@ struct BloqueProximoCambio: View {
     let ahora: Date
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Textos.cambio(DeepSeekSchedule.horaLocal(siguiente.fecha), siguiente.tarifa))
                     .font(.system(size: 16, weight: .semibold))
@@ -265,30 +265,19 @@ struct BloqueProximoCambio: View {
             ? min(max(ahora.timeIntervalSince(inicio) / total, 0), 1)
             : 0
 
-        return VStack(spacing: 6) {
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(.white.opacity(0.22))
-                    Capsule()
-                        .fill(.white)
-                        .frame(width: max(6, geo.size.width * fraccion))
-                }
+        return GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(.white.opacity(0.22))
+                Capsule()
+                    .fill(.white)
+                    .frame(width: max(5, geo.size.width * fraccion))
             }
-            .frame(height: 6)
-            .accessibilityElement()
-            .accessibilityLabel(Textos.progresoPeriodo)
-            .accessibilityValue("\(Int((fraccion * 100).rounded()))%")
-
-            HStack(spacing: 8) {
-                Text(DeepSeekSchedule.horaConDia(inicio, desde: ahora))
-                Spacer(minLength: 0)
-                Text(DeepSeekSchedule.horaConDia(fin, desde: ahora))
-            }
-            .font(.system(size: 11, weight: .medium))
-            .monospacedDigit()
-            .foregroundStyle(.white.opacity(0.78))
         }
+        .frame(height: 5)
+        .accessibilityElement()
+        .accessibilityLabel(Textos.progresoPeriodo)
+        .accessibilityValue("\(Int((fraccion * 100).rounded()))%")
     }
 }
 
@@ -424,7 +413,7 @@ struct Tarjeta<Contenido: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 11) {
             HStack(spacing: 8) {
                 Image(systemName: icono)
                     .font(.system(size: 15, weight: .semibold))
@@ -436,7 +425,7 @@ struct Tarjeta<Contenido: View>: View {
             contenido
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
+        .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
@@ -452,10 +441,12 @@ struct TarjetaHorarioHoy: View {
     var body: some View {
         let info = DeepSeekSchedule.horarioHoy(ahora)
         Tarjeta(titulo: Textos.horarioHoy, icono: "calendar") {
-            VStack(alignment: .leading, spacing: 12) {
-                LineaHorarioDia(ahora: ahora, intervalos: info.intervalosPico)
+            VStack(alignment: .leading, spacing: 10) {
+                if !info.todoElDiaValle {
+                    LineaHorarioDia(ahora: ahora, intervalos: info.intervalosPico)
+                }
 
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
                     if info.todoElDiaValle {
                         FilaHorario(
                             color: Tarifa.valle.color,
@@ -492,7 +483,7 @@ struct LineaHorarioDia: View {
         let duracion = max(fin.timeIntervalSince(inicio), 1)
         let fraccionAhora = min(max(ahora.timeIntervalSince(inicio) / duracion, 0), 1)
 
-        VStack(spacing: 6) {
+        VStack(spacing: 4) {
             GeometryReader { geo in
                 let ancho = geo.size.width
                 ZStack(alignment: .leading) {
@@ -504,21 +495,21 @@ struct LineaHorarioDia: View {
                             let hasta = min(max(intervalo.end.timeIntervalSince(inicio) / duracion, 0), 1)
                             Rectangle()
                                 .fill(Tarifa.pico.color)
-                                .frame(width: max(2, ancho * (hasta - desde)), height: 14)
+                                .frame(width: max(2, ancho * (hasta - desde)), height: 12)
                                 .offset(x: ancho * desde)
                         }
                     }
-                    .frame(height: 14)
+                    .frame(height: 12)
                     .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
 
                     Capsule()
                         .fill(Color(.label))
-                        .frame(width: 3, height: 18)
+                        .frame(width: 3, height: 16)
                         .offset(x: max(0, min(ancho - 3, ancho * fraccionAhora - 1.5)))
                 }
-                .frame(width: ancho, height: 18, alignment: .leading)
+                .frame(width: ancho, height: 16, alignment: .leading)
             }
-            .frame(height: 18)
+            .frame(height: 16)
             .accessibilityHidden(true)
 
             HStack(spacing: 0) {
@@ -568,22 +559,23 @@ struct TarjetaProximosCambios: View {
     let ahora: Date
 
     var body: some View {
-        let cambios = Array(DeepSeekSchedule.transiciones(desde: ahora, dias: 4).prefix(4))
+        let todas = DeepSeekSchedule.transiciones(desde: ahora, dias: 4)
+        let cambios = Array(todas.dropFirst().prefix(3))
         let grupos = agrupar(cambios)
-        Tarjeta(titulo: Textos.proximosCambios, icono: "clock") {
+        Tarjeta(titulo: Textos.masCambios, icono: "clock") {
             if cambios.isEmpty {
-                Text(Textos.sinCambios)
+                Text(Textos.sinMasCambios)
                     .font(.system(size: 15))
                     .foregroundStyle(.secondary)
             } else {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 12) {
                     ForEach(Array(grupos.enumerated()), id: \.offset) { _, grupo in
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 6) {
                             Text(grupo.dia)
                                 .font(.system(size: 11, weight: .bold))
                                 .tracking(0.8)
                                 .foregroundStyle(.secondary)
-                            VStack(spacing: 10) {
+                            VStack(spacing: 8) {
                                 ForEach(Array(grupo.cambios.enumerated()), id: \.offset) { _, cambio in
                                     FilaCambio(cambio: cambio)
                                 }
@@ -625,7 +617,7 @@ struct FilaCambio: View {
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(cambio.tarifa.color)
                 .padding(.horizontal, 10)
-                .padding(.vertical, 4)
+                .padding(.vertical, 3)
                 .background(Capsule().fill(cambio.tarifa.color.opacity(0.15)))
         }
     }
