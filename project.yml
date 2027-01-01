@@ -21,8 +21,8 @@ targets:
       path: WidgetSupport/Info-App.plist
       properties:
         CFBundleDisplayName: DeepPeak
-        CFBundleShortVersionString: "0.6.0"
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: "0.6.1"
+        CFBundleVersion: "4"
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UIApplicationSceneManifest:
@@ -52,8 +52,8 @@ targets:
       path: WidgetSupport/Info-Widget.plist
       properties:
         CFBundleDisplayName: DeepPeak Widget
-        CFBundleShortVersionString: "0.6.0"
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: "0.6.1"
+        CFBundleVersion: "4"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

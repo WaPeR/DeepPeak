@@ -1,8 +1,8 @@
 [app]
 name = "DeepPeak"
 bundle_id = "com.waper.deepseektarifa"
-version = "0.6.0"
-build = "3"
+version = "0.6.1"
+build = "4"
 deployment_target = "17.0"
 
 # Extra Info.plist keys:

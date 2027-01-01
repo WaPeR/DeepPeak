@@ -47,7 +47,7 @@ DeepPeak es un indicador para iOS de la tarifa **pico / valle** de DeepSeek en l
   - Los valores son efímeros: no se guardan al cerrar la hoja. Un **aviso contextual** sobre la caja de precios se muestra una sola vez la primera vez que se abre la app.
 - **Modelos y tarifas editables**:
   - Por defecto hay un único modelo, **DeepSeek V4.1 Flash 1214**, con precios oficiales de ejemplo `$0.30 / $1.20 / $0.006` por 1M tokens en pico.
-  - En Ajustes puedes cambiar su **nombre** y sus precios de Entrada, Salida y Caché. En valle se aplica siempre la mitad, con hasta 4 decimales para mostrar importes como `$0.0015`.
+  - En Ajustes puedes cambiar su **nombre** y sus precios de Entrada, Salida y Caché. En valle se aplica siempre la mitad, con hasta 6 decimales para mostrar importes como `$0.0015` o `$0.00075`.
   - **Añadir otro modelo** crea un modelo nuevo con precios de ejemplo y lo deja seleccionado. Si hay más de uno, aparece el selector **«Modelo en la pantalla principal»** con marca de verificación.
   - **Restablecer tarifa oficial** recupera el nombre y los precios oficiales del modelo activo. El primer modelo no se puede eliminar; el resto se pueden borrar deslizando o con **Eliminar modelo** (con confirmación).
   - Al actualizar desde versiones anteriores se conserva el modelo seleccionado y sus precios personalizados.
@@ -84,7 +84,7 @@ Comprobado en la página oficial de precios el **17/12/2026**:
 
 ## Instalación
 
-1. Descarga el IPA de la release: [`DeepPeak-0.6.0-unsigned.ipa`](https://github.com/WaPeR/DeepPeak/releases/latest).
+1. Descarga el IPA de la release: [`DeepPeak-0.6.1-unsigned.ipa`](https://github.com/WaPeR/DeepPeak/releases/latest).
 2. El IPA está **sin firmar**: fírmalo e instálalo con tu propia cuenta de Apple usando Sideloadly, AltStore o Plumesign.
 3. Con una cuenta gratuita de Apple, la instalación **caduca a los 7 días** y hay que volver a firmarla.
 
@@ -115,7 +115,7 @@ Para compilarlo tú mismo hace falta [SwiftWin Studio](https://github.com/Dadon-
 swiftwin build --ipa
 ```
 
-El bundle id es `com.waper.deepseektarifa` y la versión actual es la `0.6.0`.
+El bundle id es `com.waper.deepseektarifa` y la versión actual es la `0.6.1`.
 
 La app sola se puede compilar en Windows con SwiftWin, pero la extensión del widget necesita Xcode y XcodeGen. El workflow de GitHub Actions (`.github/workflows/widget.yml`) genera el proyecto y publica el IPA sin firmar con app + widget.
 

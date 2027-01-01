@@ -47,7 +47,7 @@ DeepPeak is an iOS indicator for DeepSeek's **peak / off-peak** pricing in your 
   - Values are ephemeral: they are not saved when the sheet closes. A **contextual hint** over the price box is shown only once, the first time the app is opened.
 - **Editable models and rates**:
   - By default there is a single model, **DeepSeek V4.1 Flash 1214**, with official example prices `$0.30 / $1.20 / $0.006` per 1M tokens at peak.
-  - In Settings you can change its **name** and its Input, Output and Cache hit prices. Off-peak always applies half, with up to 4 decimals so amounts such as `$0.0015` are shown.
+  - In Settings you can change its **name** and its Input, Output and Cache hit prices. Off-peak always applies half, with up to 6 decimals so amounts such as `$0.0015` or `$0.00075` are shown.
   - **Add another model** creates a new model with example prices and selects it. When there is more than one, the **"Model on the main screen"** selector appears with a checkmark.
   - **Reset to official rate** restores the active model's official name and prices. The first model cannot be deleted; the rest can be removed by swiping or with **Delete model** (with confirmation).
   - Updating from earlier versions keeps the selected model and its custom prices.
@@ -84,7 +84,7 @@ Checked on the official pricing page on **2026-12-17**:
 
 ## Installation
 
-1. Download the IPA from the release: [`DeepPeak-0.6.0-unsigned.ipa`](https://github.com/WaPeR/DeepPeak/releases/latest).
+1. Download the IPA from the release: [`DeepPeak-0.6.1-unsigned.ipa`](https://github.com/WaPeR/DeepPeak/releases/latest).
 2. The IPA is **unsigned**: sign and install it with your own Apple account using Sideloadly, AltStore or Plumesign.
 3. With a free Apple account, the install **expires after 7 days** and has to be re-signed.
 
@@ -115,7 +115,7 @@ To build it yourself you need [SwiftWin Studio](https://github.com/Dadon-11/Swif
 swiftwin build --ipa
 ```
 
-The bundle id is `com.waper.deepseektarifa` and the current version is `0.6.0`.
+The bundle id is `com.waper.deepseektarifa` and the current version is `0.6.1`.
 
 The app alone can be built on Windows with SwiftWin, but the widget extension needs Xcode and XcodeGen. The GitHub Actions workflow (`.github/workflows/widget.yml`) generates the project and publishes the unsigned IPA with app + widget.
 

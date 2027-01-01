@@ -174,7 +174,7 @@ private struct FilaPrecio: View {
             HStack(spacing: 3) {
                 Text("$")
                     .foregroundStyle(.secondary)
-                TextField("0.0000", text: $texto)
+                TextField("0.000000", text: $texto)
                     .keyboardType(.decimalPad)
                     .monospacedDigit()
                     .multilineTextAlignment(.trailing)
