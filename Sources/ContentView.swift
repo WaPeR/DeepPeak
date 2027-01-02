@@ -161,32 +161,16 @@ struct TarjetaEstado: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
-                LogoDeepSeek()
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(Textos.horaLocal)
-                        .font(.system(size: 11, weight: .bold))
-                        .tracking(1.1)
-                        .foregroundStyle(.white.opacity(0.78))
-                    Text(DeepSeekSchedule.horaLocal(ahora))
-                        .font(.system(size: 32, weight: .semibold, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(.white)
-                    Text("China \(DeepSeekSchedule.horaChina(ahora))")
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(.white.opacity(0.72))
-                        .padding(.top, 1)
-                }
-            }
-
-            VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 12) {
                 Text(Textos.ahoraMismo)
                     .font(.system(size: 11, weight: .bold))
                     .tracking(1.4)
                     .foregroundStyle(.white.opacity(0.80))
+                Spacer(minLength: 8)
+                LogoDeepSeek()
+            }
 
+            VStack(alignment: .leading, spacing: 6) {
                 Text(Textos.estado(tarifa))
                     .font(.system(size: 27, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
