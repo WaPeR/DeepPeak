@@ -108,17 +108,11 @@ struct FondoWidget: View {
     let tarifa: Tarifa
 
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            LinearGradient(
-                colors: [tarifa.colorInicioWidget, tarifa.colorFinWidget],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            Circle()
-                .fill(.white.opacity(0.10))
-                .frame(width: 170, height: 170)
-                .offset(x: 55, y: -65)
-        }
+        LinearGradient(
+            colors: [tarifa.colorInicioWidget, tarifa.colorFinWidget],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
     }
 }
 
@@ -132,12 +126,8 @@ struct LogoBallenaWidget: View {
             .frame(width: tamano * 0.72, height: tamano * 0.72)
             .frame(width: tamano, height: tamano)
             .background(
-                RoundedRectangle(cornerRadius: tamano * 0.28, style: .continuous)
-                    .fill(.white.opacity(0.16))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: tamano * 0.28, style: .continuous)
-                    .strokeBorder(.white.opacity(0.10), lineWidth: 0.8)
+                RoundedRectangle(cornerRadius: tamano * 0.30, style: .continuous)
+                    .fill(.white.opacity(0.18))
             )
     }
 }
@@ -147,35 +137,30 @@ struct VistaWidgetPequeno: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 0) {
+            HStack(alignment: .top, spacing: 4) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(Textos.ahoraMismo)
+                        .font(.system(size: 10, weight: .bold))
+                        .tracking(1.2)
+                        .foregroundStyle(.white.opacity(0.80))
+                        .lineLimit(1)
+                    Text(TextosWidget.estadoCorto(entrada.tarifa))
+                        .font(.system(size: 30, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+                }
+                Spacer(minLength: 4)
                 LogoBallenaWidget(tamano: 32)
-                Spacer(minLength: 0)
-                Image(systemName: entrada.tarifa.iconoEstadoWidget)
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.95))
             }
 
-            Spacer(minLength: 6)
+            Spacer(minLength: 4)
 
-            Text(Textos.ahoraMismo)
-                .font(.system(size: 10, weight: .bold))
-                .tracking(1.2)
-                .foregroundStyle(.white.opacity(0.78))
-                .lineLimit(1)
-
-            Text(TextosWidget.estadoCorto(entrada.tarifa))
-                .font(.system(size: 30, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.65)
-                .padding(.top, 1)
-
-            Text(entrada.tarifa.detalle)
+            Label(entrada.tarifa.detalle, systemImage: entrada.tarifa.iconoEstadoWidget)
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(.white.opacity(0.92))
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
-                .padding(.top, 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .combine)
@@ -188,14 +173,13 @@ struct VistaWidgetMediano: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                LogoBallenaWidget(tamano: 24)
-                Text("DeepPeak")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
+                Text(Textos.ahoraMismo)
+                    .font(.system(size: 11, weight: .bold))
+                    .tracking(1.4)
+                    .foregroundStyle(.white.opacity(0.80))
+                    .lineLimit(1)
                 Spacer(minLength: 8)
-                Image(systemName: entrada.tarifa.iconoEstadoWidget)
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.95))
+                LogoBallenaWidget(tamano: 24)
             }
 
             Spacer(minLength: 4)
@@ -216,23 +200,49 @@ struct VistaWidgetMediano: View {
 
             if let siguiente = entrada.siguiente {
                 Spacer(minLength: 4)
-                HStack(spacing: 5) {
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                        .font(.system(size: 11, weight: .semibold))
-                    (Text(Textos.cambio(DeepSeekSchedule.horaLocal(siguiente.fecha), siguiente.tarifa))
-                        + Text(" (")
-                        + Text(TextosWidget.prefijoCuentaAtras)
-                        + Text(siguiente.fecha, style: .relative)
-                        + Text(")"))
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.72)
+                if let inicio = DeepSeekSchedule.anteriorTransicion(antes: entrada.date)?.fecha {
+                    BarraProgresoWidget(ahora: entrada.date, inicio: inicio, fin: siguiente.fecha)
+                        .padding(.bottom, 6)
                 }
-                .foregroundStyle(.white)
+                (Text(Textos.cambio(DeepSeekSchedule.horaLocal(siguiente.fecha), siguiente.tarifa))
+                    + Text(" (")
+                    + Text(TextosWidget.prefijoCuentaAtras)
+                    + Text(siguiente.fecha, style: .relative)
+                    + Text(")"))
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+struct BarraProgresoWidget: View {
+    let ahora: Date
+    let inicio: Date
+    let fin: Date
+
+    var body: some View {
+        let total = fin.timeIntervalSince(inicio)
+        let fraccion = total > 0
+            ? min(max(ahora.timeIntervalSince(inicio) / total, 0), 1)
+            : 0
+
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(.white.opacity(0.22))
+                Capsule()
+                    .fill(.white)
+                    .frame(width: max(5, geo.size.width * fraccion))
+            }
+        }
+        .frame(height: 5)
+        .accessibilityLabel(Textos.progresoPeriodo)
+        .accessibilityValue("\(Int((fraccion * 100).rounded()))%")
     }
 }
 
