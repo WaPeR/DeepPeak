@@ -161,20 +161,22 @@ struct TarjetaEstado: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 12) {
-                Text(Textos.ahoraMismo)
-                    .font(.system(size: 11, weight: .bold))
-                    .tracking(1.4)
-                    .foregroundStyle(.white.opacity(0.80))
-                Spacer(minLength: 8)
-                LogoDeepSeek()
-            }
-
             VStack(alignment: .leading, spacing: 6) {
-                Text(Textos.estado(tarifa))
-                    .font(.system(size: 27, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(Textos.ahoraMismo)
+                            .font(.system(size: 11, weight: .bold))
+                            .tracking(1.4)
+                            .foregroundStyle(.white.opacity(0.80))
+
+                        Text(Textos.estado(tarifa))
+                            .font(.system(size: 27, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    LogoDeepSeek()
+                }
 
                 Label {
                     Text(tarifa.detalle)
