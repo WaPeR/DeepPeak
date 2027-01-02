@@ -302,7 +302,7 @@ struct PrecioActual: View {
 
             Text("\(modelo.nombreVisible) · \(Textos.porMillon)")
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.black.opacity(0.56))
+                .foregroundStyle(.white.opacity(0.78))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -310,7 +310,7 @@ struct PrecioActual: View {
                 .overlay(alignment: .trailing) {
                     Image(systemName: "plus.forwardslash.minus")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.black.opacity(0.45))
+                        .foregroundStyle(.white.opacity(0.70))
                 }
         }
         .padding(.vertical, 10)
@@ -319,13 +319,17 @@ struct PrecioActual: View {
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.white)
+                .fill(.white.opacity(0.12))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(.white.opacity(0.10), lineWidth: 0.8)
         )
     }
 
     private var separador: some View {
         Rectangle()
-            .fill(Color.black.opacity(0.12))
+            .fill(.white.opacity(0.22))
             .frame(width: 1, height: 28)
     }
 }
@@ -348,13 +352,13 @@ struct PrecioColumna: View {
             Text(titulo)
                 .font(.system(size: 11, weight: .bold))
                 .tracking(0.4)
-                .foregroundStyle(Color.black.opacity(0.54))
+                .foregroundStyle(.white.opacity(0.78))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
             Text(valor)
                 .font(.system(size: 16, weight: .semibold, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(Color.black.opacity(0.88))
+                .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
