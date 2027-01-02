@@ -51,8 +51,8 @@ enum Textos {
     static var salidaTitulo: String { t("Salida", "Output") }
     static var cacheTitulo: String { t("Caché", "Cache hit") }
     static var tarifaPie: String {
-        t("Precios en dólares por 1M tokens en horario pico. En horario valle se aplica la mitad.",
-          "Prices in US dollars per 1M tokens at peak. Off-peak is half.")
+        t("Precios en dólares por 1M tokens en horario pico.",
+          "Prices in US dollars per 1M tokens at peak.")
     }
 
     // MARK: - Frases con tarifa
@@ -167,7 +167,6 @@ enum Textos {
     static var acercaDe: String { t("Acerca de", "About") }
     static var version: String { t("Versión", "Version") }
     static var desarrolladaPor: String { t("Desarrollada por", "Developed by") }
-    static var desarrollado: String { t("Creada con SwiftWin Studio en Windows.", "Made with SwiftWin Studio on Windows.") }
 
     // MARK: - Notificaciones
 

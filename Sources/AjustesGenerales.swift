@@ -134,9 +134,6 @@ struct AjustesGenerales: View {
                 Section(Textos.acercaDe) {
                     LabeledContent(Textos.version, value: version)
                     LabeledContent(Textos.desarrolladaPor, value: "WaPeR")
-                    Text(Textos.desarrollado)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
                 }
             }
             .navigationTitle(Textos.ajustes)
