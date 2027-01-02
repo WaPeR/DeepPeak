@@ -213,12 +213,6 @@ struct DeepSeekSchedule {
         return formatoDia.string(from: fecha)
     }
 
-    /// Hora local, con el día delante solo cuando no es hoy ("02:00", "Mañana 05:00").
-    static func horaConDia(_ fecha: Date, desde ahora: Date) -> String {
-        let dia = etiquetaDia(fecha, desde: ahora)
-        return dia == Textos.hoy ? horaLocal(fecha) : "\(dia) \(horaLocal(fecha))"
-    }
-
     static func cuentaAtras(hasta: Date, desde: Date) -> String {
         let segundos = max(0, Int(hasta.timeIntervalSince(desde)))
         let dias = segundos / 86_400

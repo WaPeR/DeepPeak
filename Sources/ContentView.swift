@@ -549,56 +549,37 @@ struct TarjetaProximosCambios: View {
     let ahora: Date
 
     var body: some View {
-        let todas = DeepSeekSchedule.transiciones(desde: ahora, dias: 4)
-        let cambios = Array(todas.dropFirst().prefix(3))
-        let grupos = agrupar(cambios)
-        Tarjeta(titulo: Textos.masCambios, icono: "clock") {
+        let cambios = Array(DeepSeekSchedule.transiciones(desde: ahora, dias: 4).prefix(4))
+        Tarjeta(titulo: Textos.proximosCambios, icono: "clock") {
             if cambios.isEmpty {
-                Text(Textos.sinMasCambios)
+                Text(Textos.sinCambios)
                     .font(.system(size: 15))
                     .foregroundStyle(.secondary)
             } else {
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(Array(grupos.enumerated()), id: \.offset) { _, grupo in
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(grupo.dia)
-                                .font(.system(size: 11, weight: .bold))
-                                .tracking(0.8)
-                                .foregroundStyle(.secondary)
-                            VStack(spacing: 8) {
-                                ForEach(Array(grupo.cambios.enumerated()), id: \.offset) { _, cambio in
-                                    FilaCambio(cambio: cambio)
-                                }
-                            }
-                        }
+                VStack(spacing: 10) {
+                    ForEach(Array(cambios.enumerated()), id: \.offset) { _, cambio in
+                        FilaCambio(cambio: cambio, ahora: ahora)
                     }
                 }
             }
         }
     }
-
-    private func agrupar(_ cambios: [Transicion]) -> [(dia: String, cambios: [Transicion])] {
-        var grupos: [(dia: String, cambios: [Transicion])] = []
-        for cambio in cambios {
-            let dia = DeepSeekSchedule.etiquetaDia(cambio.fecha, desde: ahora)
-            if let indice = grupos.indices.last, grupos[indice].dia == dia {
-                grupos[indice].cambios.append(cambio)
-            } else {
-                grupos.append((dia: dia, cambios: [cambio]))
-            }
-        }
-        return grupos
-    }
 }
 
 struct FilaCambio: View {
     let cambio: Transicion
+    let ahora: Date
 
     var body: some View {
         HStack(spacing: 12) {
             Circle()
                 .fill(cambio.tarifa.color)
                 .frame(width: 8, height: 8)
+            Text(DeepSeekSchedule.etiquetaDia(cambio.fecha, desde: ahora))
+                .font(.system(size: 15))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(width: 72, alignment: .leading)
             Text(DeepSeekSchedule.horaLocal(cambio.fecha))
                 .font(.system(size: 17, weight: .semibold, design: .rounded))
                 .monospacedDigit()
